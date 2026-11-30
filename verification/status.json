@@ -1,0 +1,255 @@
+{
+  "status": "BUILD_AND_NAMED_AXIOM_AUDIT_PASSED",
+  "commands": [
+    {
+      "name": "version",
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--version"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "pin-mathlib",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/mathlib",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clean-mathlib",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/mathlib",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "pin-plausible",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/plausible",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clean-plausible",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/plausible",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "pin-LeanSearchClient",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/LeanSearchClient",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clean-LeanSearchClient",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/LeanSearchClient",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "pin-importGraph",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/importGraph",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clean-importGraph",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/importGraph",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "pin-proofwidgets",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/proofwidgets",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clean-proofwidgets",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/proofwidgets",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "pin-aesop",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/aesop",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clean-aesop",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/aesop",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "pin-Qq",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/Qq",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clean-Qq",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/Qq",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "pin-batteries",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/batteries",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clean-batteries",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/batteries",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "pin-Cli",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/Cli",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clean-Cli",
+      "command": [
+        "git",
+        "-C",
+        "<repo>/.lake/packages/Cli",
+        "status",
+        "--porcelain",
+        "--untracked-files=no"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "build",
+      "command": [
+        "lake",
+        "build",
+        "BLN"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "axioms",
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "AuditUniform.lean"
+      ],
+      "returncode": 0
+    }
+  ],
+  "module_count": 104,
+  "audited_theorems": [
+    "BLN.Analytic.balanced_endpoint_target",
+    "BLN.Analytic.balanced_endpoint_target_uniform_draft",
+    "BLN.Analytic.endpoint_increment_target",
+    "BLN.Analytic.proposed_refinement_inputs",
+    "BLN.Geometry.hasExposedNeighborlyArcs_neighborlinessThreshold",
+    "BLN.Geometry.neighborlinessThreshold_eq_balanced_endpoint",
+    "BLN.Geometry.neighborlinessThreshold_eq_endpointCriticalMinimum",
+    "BLN.Geometry.neighborlinessThreshold_lt_unbalanced_endpoint",
+    "BLN.Geometry.neighborlinessThreshold_strictly_decreases"
+  ],
+  "cold_local_build_requested": true,
+  "message": "Lean build, explicit theorem-type checks and all named axiom audits passed. Review logs before release."
+}

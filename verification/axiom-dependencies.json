@@ -1,0 +1,47 @@
+{
+  "BLN.Analytic.proposed_refinement_inputs": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "BLN.Analytic.balanced_endpoint_target_uniform_draft": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "BLN.Analytic.balanced_endpoint_target": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "BLN.Analytic.endpoint_increment_target": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "BLN.Geometry.neighborlinessThreshold_eq_endpointCriticalMinimum": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "BLN.Geometry.neighborlinessThreshold_eq_balanced_endpoint": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "BLN.Geometry.neighborlinessThreshold_lt_unbalanced_endpoint": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "BLN.Geometry.neighborlinessThreshold_strictly_decreases": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "BLN.Geometry.hasExposedNeighborlyArcs_neighborlinessThreshold": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ]
+}

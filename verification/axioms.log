@@ -1,0 +1,27 @@
+BLN.Analytic.proposed_refinement_inputs : BLN.Analytic.RefinementInputs
+'BLN.Analytic.proposed_refinement_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+BLN.Analytic.balanced_endpoint_target_uniform_draft : BLN.Analytic.BalancedEndpointTarget
+'BLN.Analytic.balanced_endpoint_target_uniform_draft' depends on axioms: [propext, Classical.choice, Quot.sound]
+BLN.Analytic.balanced_endpoint_target : BLN.Analytic.BalancedEndpointTarget
+'BLN.Analytic.balanced_endpoint_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+BLN.Analytic.endpoint_increment_target : BLN.Analytic.EndpointIncrementTarget
+'BLN.Analytic.endpoint_increment_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+BLN.Geometry.neighborlinessThreshold_eq_endpointCriticalMinimum {k : ℕ} (hk : 2 ≤ k) :
+  BLN.Geometry.neighborlinessThreshold k = BLN.Trigonometric.endpointCriticalMinimum k
+'BLN.Geometry.neighborlinessThreshold_eq_endpointCriticalMinimum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+BLN.Geometry.neighborlinessThreshold_eq_balanced_endpoint {k : ℕ} (hk : 2 ≤ k) :
+  BLN.Geometry.neighborlinessThreshold k = BLN.Trigonometric.geometricEndpointArc (k / 2) ((k + 1) / 2)
+'BLN.Geometry.neighborlinessThreshold_eq_balanced_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+BLN.Geometry.neighborlinessThreshold_lt_unbalanced_endpoint {k p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) (hsum : p + q = k)
+  (hunbalanced : min p q < k / 2) : BLN.Geometry.neighborlinessThreshold k < BLN.Trigonometric.geometricEndpointArc p q
+'BLN.Geometry.neighborlinessThreshold_lt_unbalanced_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+BLN.Geometry.neighborlinessThreshold_strictly_decreases {k : ℕ} (hk : 2 ≤ k) :
+  BLN.Geometry.neighborlinessThreshold (k + 1) < BLN.Geometry.neighborlinessThreshold k
+'BLN.Geometry.neighborlinessThreshold_strictly_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
+BLN.Geometry.hasExposedNeighborlyArcs_neighborlinessThreshold {k : ℕ} (hk : 2 ≤ k) :
+  BLN.Geometry.HasExposedNeighborlyArcs k (BLN.Geometry.neighborlinessThreshold k)
+'BLN.Geometry.hasExposedNeighborlyArcs_neighborlinessThreshold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

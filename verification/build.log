@@ -1,0 +1,163 @@
+✔ [2405/2432] Built BLN.Problem
+✔ [2421/2439] Built BLN.ReferencePrimitive
+✔ [2424/2520] Built BLN.MomentPolynomials
+✔ [2871/2933] Built BLN.Transport
+✔ [2872/2933] Built BLN.TangentBounds
+✔ [2873/2933] Built BLN.GammaBounds
+✔ [2874/2933] Built BLN.Calculus
+✔ [2875/2934] Built BLN.SlopeAlgebra
+⚠ [2876/2950] Built BLN.HyperbolicKernel
+warning: ././././BLN/HyperbolicKernel.lean:45:21: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/HyperbolicKernel.lean:46:61: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/HyperbolicKernel.lean:46:74: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/HyperbolicKernel.lean:54:21: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/HyperbolicKernel.lean:55:58: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/HyperbolicKernel.lean:55:71: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/HyperbolicKernel.lean:63:21: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/HyperbolicKernel.lean:64:58: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/HyperbolicKernel.lean:64:71: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [2877/2950] Built BLN.ParameterIntegral
+✔ [2878/2950] Built BLN.CoefficientRatio
+✔ [2879/2950] Built BLN.DecayComparison
+✔ [2881/2950] Built BLN.PowerWeight
+✔ [2883/2978] Built BLN.UniformRefinement.Algebra
+✔ [2886/2978] Built BLN.ObstructionAlgebra
+✔ [2888/2978] Built BLN.PhaseMean
+✔ [2889/2978] Built BLN.CoefficientDerivative
+✔ [2890/2978] Built BLN.ProjectiveSubstitution
+✔ [2892/2978] Built BLN.CriticalKernel
+✔ [2893/2978] Built BLN.AnalyticJets
+✔ [2894/2978] Built BLN.EndpointConnection
+✔ [2895/2978] Built BLN.MomentIdentities
+✔ [2896/2978] Built BLN.CurveGeometry
+✔ [2897/2978] Built BLN.PolynomialMultiplicity
+✔ [2898/2978] Built BLN.TrigonometricInterpolation
+✔ [2899/2978] Built BLN.CriticalBracket
+✔ [2900/2978] Built BLN.RightAngleContraction
+✔ [2901/2978] Built BLN.TrigonometricIntegrals
+✔ [2902/2978] Built BLN.ParityPolynomial
+✔ [2903/2978] Built BLN.BalancedReference
+✔ [2904/2978] Built BLN.GammaIdentification
+✔ [2905/2978] Built BLN.TrigonometricPolynomialization
+✔ [2906/2978] Built BLN.HarmonicIndependence
+✔ [2907/2978] Built BLN.PositiveCoefficients
+✔ [2908/2978] Built BLN.RakedFaces
+✔ [2909/2978] Built BLN.GeneralizedRolle
+✔ [2910/2978] Built BLN.OuterNormalization
+✔ [2911/2978] Built BLN.TrigonometricHarmonics
+✔ [2912/2978] Built BLN.RakedCompactness
+✔ [2913/2978] Built BLN.ReferenceConnection
+✔ [2914/2978] Built BLN.CoalescingRoots
+✔ [2915/2978] Built BLN.EndpointPolynomial
+✔ [2916/2978] Built BLN.OddReference
+✔ [2917/2978] Built BLN.EndpointReflection
+✔ [2918/2978] Built BLN.ObstructionDerivative
+✔ [2919/2978] Built BLN.EndpointFaces
+✔ [2920/2978] Built BLN.CenteredEstimates
+✔ [2921/2978] Built BLN.EndpointOrder
+✔ [2922/2978] Built BLN.EndpointMultiplicity
+✔ [2923/2978] Built BLN.ParityPrimitive
+✔ [2924/2978] Built BLN.CenteredHazard
+⚠ [2925/2978] Built BLN.GeometricReduction
+warning: ././././BLN/GeometricReduction.lean:140:13: unused variable `hk`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+✔ [2926/2978] Built BLN.CenteredThird
+✔ [2927/2978] Built BLN.LargeInitialGap
+✔ [2928/2978] Built BLN.NeighborlinessFaces
+✔ [2929/2978] Built BLN.EndpointUniqueness
+✔ [2930/2978] Built BLN.GeneralZeroCount
+✔ [2931/2978] Built BLN.RakedInterpolation
+⚠ [2932/2978] Built BLN.SlopeDerivative
+warning: ././././BLN/SlopeDerivative.lean:37:18: unused variable `hh`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+warning: ././././BLN/SlopeDerivative.lean:84:64: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/SlopeDerivative.lean:97:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [2933/2978] Built BLN.RakedNodeMerging
+✔ [2934/2978] Built BLN.NormalizedZeroCount
+✔ [2935/2978] Built BLN.OneNodeInterpolation
+✔ [2936/2978] Built BLN.SlopeMonotonicity
+⚠ [2937/2978] Built BLN.ParityRadical
+warning: ././././BLN/ParityRadical.lean:90:49: unused variable `hh`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+✔ [2938/2978] Built BLN.SlopeGamma
+✔ [2939/2978] Built BLN.RakedSign
+✔ [2940/2978] Built BLN.RakedInterpolationAnalytic
+✔ [2941/2978] Built BLN.LeftEndpoint
+✔ [2942/2978] Built BLN.RakedCollisionLimits
+✔ [2943/2978] Built BLN.SlopeComparison
+✔ [2944/2978] Built BLN.RakedDeformation
+⚠ [2945/2978] Built BLN.SlopeDecay
+warning: ././././BLN/SlopeDecay.lean:16:5: unused variable `hm0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+warning: ././././BLN/SlopeDecay.lean:16:19: unused variable `hm1`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+✔ [2946/2978] Built BLN.RakedMovingFamily
+✔ [2947/2978] Built BLN.AnalyticRoots
+✔ [2948/2978] Built BLN.SmallInitialGap
+✔ [2949/2978] Built BLN.OddSlopeBounds
+✔ [2950/2978] Built BLN.CriticalArcs
+⚠ [2951/2978] Built BLN.OddComparison
+warning: ././././BLN/OddComparison.lean:53:43: unused variable `hk`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+✔ [2952/2978] Built BLN.UniformSlope
+✔ [2953/2978] Built BLN.OddRoot
+✔ [2954/2978] Built BLN.CanonicalArcs
+✔ [2955/2978] Built BLN.OddTangent
+✔ [2956/2978] Built BLN.UniformRefinement.OddReference
+⚠ [2957/2978] Built BLN.UniformRefinement.SharperSlope
+warning: ././././BLN/UniformRefinement/SharperSlope.lean:28:61: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/UniformRefinement/SharperSlope.lean:189:21: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [2958/2978] Built BLN.UniformRefinement.InitialGap
+warning: ././././BLN/UniformRefinement/InitialGap.lean:18:58: unused variable `hh0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+✔ [2959/2978] Built BLN.UniformRefinement.LogComparison
+✔ [2960/2978] Built BLN.UniformRefinement.RiccatiBarrier
+⚠ [2961/2978] Built BLN.UniformRefinement.CenteredBounds
+warning: ././././BLN/UniformRefinement/CenteredBounds.lean:48:76: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/UniformRefinement/CenteredBounds.lean:255:24: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ././././BLN/UniformRefinement/CenteredBounds.lean:369:52: unused variable `hn`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [2962/2978] Built BLN.UniformRefinement.ModerateSlope
+warning: ././././BLN/UniformRefinement/ModerateSlope.lean:27:64: 'simp only [id_eq]' tactic does nothing
+note: this linter can be disabled with `set_option linter.unusedTactic false`
+warning: ././././BLN/UniformRefinement/ModerateSlope.lean:27:86: 'ring' tactic does nothing
+note: this linter can be disabled with `set_option linter.unusedTactic false`
+warning: ././././BLN/UniformRefinement/ModerateSlope.lean:27:64: this tactic is never executed
+note: this linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ././././BLN/UniformRefinement/ModerateSlope.lean:27:86: this tactic is never executed
+note: this linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ././././BLN/UniformRefinement/ModerateSlope.lean:53:36: unused variable `hm0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+warning: ././././BLN/UniformRefinement/ModerateSlope.lean:53:50: unused variable `hm1`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+✔ [2963/2978] Built BLN.UniformRefinement.UniformGap
+✔ [2964/2978] Built BLN.UniformRefinement.SmallOdd
+✔ [2965/2978] Built BLN.UniformRefinement.BaseFive
+✔ [2966/2978] Built BLN.UniformRefinement.Assembly
+✔ [2967/2978] Built BLN.MainTheorems
+✔ [2968/2978] Built BLN.AnalyticConclusions
+✔ [2969/2978] Built BLN.GeometricEndpointConclusions
+✔ [2970/2978] Built BLN.GeometricBridge
+✔ [2971/2978] Built BLN.NeighborlinessReduction
+✔ [2972/2978] Built BLN.TwoNodeInterpolation
+✔ [2973/2978] Built BLN.NeighborlinessUpper
+✔ [2974/2978] Built BLN.NeighborlinessAssembly
+✔ [2975/2978] Built BLN.NeighborlinessInduction
+✔ [2976/2978] Built BLN.GlobalNeighborliness
+✔ [2977/2978] Built BLN
+Build completed successfully.

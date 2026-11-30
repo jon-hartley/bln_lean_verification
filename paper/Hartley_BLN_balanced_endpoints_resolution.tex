@@ -1,0 +1,2900 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,tabularx}
+\usepackage{enumitem,xcolor,xurl}
+\definecolor{linkblue}{RGB}{30,65,106}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+  pdftitle={Resolving The Barvinok--Lee--Novik Balanced-Endpoint Conjecture: Strict Threshold Monotonicity For The Symmetric Moment Curve},
+  pdfauthor={Jonathan S. Hartley},bookmarksnumbered=true]{hyperref}
+\setlist{nosep,leftmargin=*}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{0.15em}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\B}{\mathrm B}
+\newcommand{\dd}{\,\mathrm d}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\TV}{TV}
+
+\title{\fontsize{15}{18}\selectfont Resolving The Barvinok--Lee--Novik Balanced-Endpoint Conjecture:\\
+Strict Threshold Monotonicity For The Symmetric Moment Curve}
+\author{Jonathan S. Hartley\thanks{Manuscript prepared with
+assistance from OpenAI's ChatGPT, using the GPT-6 Astra Pro model, in the
+mathematical development, exposition, and Lean implementation, and from
+Anthropic's Claude Opus 5.5 in completing and verifying the Lean
+implementation.}}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove the Barvinok--Lee--Novik balanced-endpoint conjecture for the
+symmetric moment curve and strict decrease of its local neighborliness
+threshold for every integer $k\ge2$. Starting from the published geometric
+characterization, we construct the endpoint interpolation polynomial and
+derive an integral obstruction criterion, including both projective
+substitutions. Exact moment identities give positive derivatives and
+decreasing derivative ratios. A Riccati comparison, sharper slope bounds,
+and beta-parameter contraction prove the required tangent inequalities
+in every dimension; a quantitative comparison treats the physical
+balanced reference when $k$ is odd. The proof uses analytic parameter
+ranges and elementary base estimates, without a finite certificate table
+or numerical critical-root computation. Independently, a pointwise kernel
+comparison and an exact endpoint-transport identity prove
+$L(p,q+1)<L(p,q)$ for $1\le p\le q$, and hence
+$\varphi_{k+1}<\varphi_k$ for every $k\ge2$.
+The main theorems are formally verified in Lean 4.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords.} Symmetric moment curve; centrally symmetric
+polytopes; local neighborliness; critical arcs; integral inequalities;
+Riccati comparison; threshold monotonicity.
+
+\clearpage
+\section{Introduction and main results}
+\label{sec:introduction}
+
+The convex hull of the symmetric moment curve is a centrally symmetric
+analogue of the cyclic polytope. Its faces depend on how the parameters
+are arranged on the circle. The local neighborliness threshold
+$\varphi_k$ is the largest arc length for which every choice of at most
+$k$ distinct parameters in such an open arc determines a face of the
+convex hull in $\R^{2k}$. Barvinok, Lee, and Novik~\cite{BLN} proved
+the bounds $\pi/2<\varphi_k<\pi$. They also showed that
+$\varphi_k\to\pi/2$ and characterized the threshold by critical
+interpolation polynomials with even endpoint multiplicities.
+
+For positive integers $p,q$ with $p+q=k$, let $L(p,q)$ be the critical
+arc length associated with endpoint multiplicities $2p$ and $2q$.
+The precise definition and the published reduction appear in
+Section~\ref{sec:geometry}. The reduction identifies $\varphi_k$ with
+the minimum of $L(p,q)$ over the finitely many endpoint splits. The
+conjecture in \cite[Example 5.2]{BLN} asserts that this minimum is
+attained by the most balanced split. We prove this assertion in every
+dimension, with a strict comparison for every unbalanced split.
+
+\begin{theorem}[Balanced endpoints]\label{thm:full}
+For every integer $k\ge2$,
+\[
+ \varphi_k=L(\lfloor k/2\rfloor,\lceil k/2\rceil).
+\]
+For every $k\ge4$ and $1\le p<\lfloor k/2\rfloor$,
+\[
+ L(p,k-p)>L(\lfloor k/2\rfloor,\lceil k/2\rceil).
+\]
+Consequently the balanced split is the unique minimizing split up to
+interchanging its endpoints.
+\end{theorem}
+
+In terms of zero multiplicities, the minimizing pair is $(k,k)$ when
+$k$ is even and $(k-1,k+1)$ when $k$ is odd. The cases $k=2,3$ each
+have only one split up to interchange. The proof for all remaining
+splits uses analytic inequalities: a Riccati comparison handles
+moderate imbalance in every dimension, uniform estimates handle all
+imbalances for $k\ge14$, and estimates grouped by endpoint
+multiplicity complete the smaller dimensions. One elementary integral
+calculation treats the first odd unbalanced case, $k=5$.
+
+A second result, proved independently of the balancing argument in
+Theorem~\ref{thm:strict-monotonicity}, is
+\begin{equation}\label{eq:intro-endpoint}
+ L(p,q+1)<L(p,q)\qquad(1\le p\le q).
+\end{equation}
+Taking a minimizing split and using symmetry then gives
+\begin{equation}\label{eq:intro-threshold}
+ \varphi_{k+1}<\varphi_k\qquad(k\ge2).
+\end{equation}
+This answers the monotonicity question raised after
+\cite[Theorem 1.2]{BLN}. The condition $p\le q$ in
+\eqref{eq:intro-endpoint} is part of the statement: the result
+increases an endpoint of maximal multiplicity. The unrestricted
+assertion obtained by also allowing $p>q$ is a further question.
+
+\subsection{Prior work and the contribution}
+
+The geometric inputs are Corollary 3.5, Theorem 5.1, and Lemma 5.7 of
+Barvinok--Lee--Novik~\cite{BLN}. Their role is explicit throughout.
+Vinzant~\cite{Vinzant} had already determined the two-point edges of the
+orbitope in all dimensions. That edge theorem concerns a different
+question from the critical endpoint multiplicities governing local
+$k$-neighborliness.
+
+Ivanisvili's October 27, 2026 research draft~\cite{Ivanisvili} supplies
+the two-integral criterion and a balanced beta-integral formula used
+below. Its Theorems 8--10 claim balanced optimality for $2\le k\le440$
+and for $k\ge K_0$, and strict threshold decrease in finite and eventual
+ranges, with no explicit $K_0$ or eventual monotonicity threshold.
+The status page checked on November 28, 2026 lists the intermediate
+range as open. Its unrestricted endpoint statement is Conjecture 11.
+
+We give analytic proofs of balanced optimality and strict threshold
+decrease that cover every $k\ge2$. All parameter ranges in the
+balancing argument are treated by explicit inequalities. The endpoint
+argument establishes~\eqref{eq:intro-endpoint} throughout its stated
+range and yields~\eqref{eq:intro-threshold} without identifying the
+balanced minimizer. Neither the numerical results nor the asymptotic
+claims of \cite{Ivanisvili} are premises of these arguments.
+
+The proof uses classical analytic tools, including a coefficient-ratio
+lemma, algebraic Jacobi polynomials, Gamma-function estimates, and
+beta-parameter mixing. These tools are credited at their use. A public
+literature search completed on November 28, 2026 located no earlier
+complete proof of the two main statements. That dated search supports
+the comparison with the located literature; it does not establish
+priority against unpublished or unindexed work.
+
+\subsection{Proof architecture}
+
+For an ordered endpoint split, define the imbalance and the projective
+parameter by
+\[
+ h=q-p,\qquad r=-\cos L.
+\]
+Section~\ref{sec:geometry} defines the integral obstruction
+$F_{k,h}(r)$ and identifies the critical condition as $F_{k,h}(r)=1$.
+The centered reference is $h=0$. The physical balanced reference is
+$h=k\bmod2$, so centered and balanced references must be distinguished
+when $k$ is odd.
+
+Positive moment polynomials control the moving mean in these
+integrals. They give a Riccati equation, an explicit positive formula
+for $F_{k,h}'$, and existence and uniqueness of the critical roots.
+For $h>0$, the derivative ratio $F_{k,h}'/F_{k,0}'$ strictly decreases.
+This is a concavity statement in the centered reference obstruction,
+and it reduces the comparison for even $k$ to a tangent estimate
+at $r=1/k$. For odd $k$, a relative derivative ratio compares
+$F_{k,h}$ with $F_{k,1}$ on an interval containing the physical
+balanced root.
+
+The tangent estimates require control of three quantities: the
+right-angle gap $F_{k,h}(0)-F_{k,0}(0)$, the initial derivative ratio,
+and its decrease before $r=1/k$. A Riccati lower comparison controls
+the initial gap for every moderate imbalance $h\le k/2$. Beta
+contraction and bounds for the centered beta integral control larger
+imbalances. Together with sharper positive-parameter slope estimates,
+these bounds give a centered tangent deficit exceeding
+\[
+ \frac{81}{512}\frac{h^2}{k^2}\qquad(k\ge14).
+\]
+The moderate-imbalance estimates also give strict tangent bounds in
+every smaller dimension. The remaining large imbalances are handled
+by inequalities for endpoint classes, with a direct positive-integral
+bound at $k=5$. A quantitative comparison of the $h=1$ slope with the
+centered slope transfers the needed margins to the physical odd
+reference. These arguments cover every unbalanced physical split.
+
+Strict threshold monotonicity has a separate proof. At a critical
+root, a pointwise comparison of the inner and outer kernels yields
+the bracket $0<\mu_{k,h}(r)<(2k+1)r$. An exact differential identity
+then transports the signed obstruction when the larger endpoint
+multiplicity is increased. Convexity at the transported mean shows
+that the new obstruction is already greater than one at the old
+critical parameter. Its critical arc is therefore strictly smaller.
+Choosing a minimizing endpoint split proves
+\eqref{eq:intro-threshold} independently of Theorem~\ref{thm:full}.
+
+\paragraph{Formal verification.}
+The main theorems have been verified in Lean 4~\cite{Lean4} with
+mathlib~\cite{Mathlib}, including the global geometric reduction.
+The Lean development formalizes the analytic argument of this paper:
+the balancing proof uses the Riccati comparison, slope estimates,
+centered-reference bounds and elementary base cases described below,
+with no finite certificate table and no numerical critical-root
+computation. Some elementary inequalities are proved in Lean by
+slightly different but equivalent routes. The complete development
+builds with Lean~4.19.0 and the pinned mathlib commit. It contains no
+\texttt{sorry}, no user-declared axioms and no \texttt{native\_\allowbreak{}decide},
+and \texttt{\#print axioms} reports only the standard axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+for each main declaration. The threshold~$\varphi_k$ is defined in
+Lean directly as the supremum of admissible arc lengths for exposed
+faces of the convex hull of the symmetric moment curve. Theorem~\ref{thm:full}
+corresponds to \texttt{neighborlinessThreshold\_\allowbreak{}eq\_\allowbreak{}balanced\_\allowbreak{}endpoint}
+and \texttt{neighborlinessThreshold\_\allowbreak{}lt\_\allowbreak{}unbalanced\_\allowbreak{}endpoint},
+inequality~\eqref{eq:intro-endpoint} to
+\texttt{canonicalArc\_\allowbreak{}increment\_\allowbreak{}right\_\allowbreak{}lt}, with analytic core
+\texttt{endpoint\_\allowbreak{}increment\_\allowbreak{}target}, and~\eqref{eq:intro-threshold}
+to \texttt{neighborlinessThreshold\_\allowbreak{}strictly\_\allowbreak{}decreases}.
+Build instructions, the axiom report and logs accompany the source files.
+
+\section{Geometric reduction and the integral obstruction}
+\label{sec:geometry}
+
+\subsection{The symmetric moment curve and critical endpoint arcs}
+
+Write $\mathbb S=\R/(2\pi\mathbb Z)$. For an integer $k\ge2$, the
+symmetric moment curve and its convex hull are
+\[
+ U_k(t)=(\cos t,\sin t,\cos3t,\sin3t,\ldots,
+ \cos(2k-1)t,\sin(2k-1)t),\qquad
+ \mathcal B_k=\conv U_k(\mathbb S)\subset\R^{2k}.
+\]
+The local neighborliness threshold $\varphi_k$ is the largest length
+such that, whenever distinct $t_1,\ldots,t_n$ lie in an open arc of that
+length and $n\le k$, the convex hull of $U_k(t_1),\ldots,U_k(t_n)$ is a
+face of $\mathcal B_k$. The existence of this threshold, and
+$\pi/2<\varphi_k<\pi$, are established in \cite{BLN}.
+
+A \emph{raked trigonometric polynomial} of degree at most $2k-1$ has
+the form
+\[
+ c+\sum_{j=1}^k\{c_j\cos((2j-1)t)+d_j\sin((2j-1)t)\}.
+\]
+Nonnegative such polynomials describe supporting hyperplanes of
+$\mathcal B_k$. For positive integers $p,q$ with $p+q=k$, and
+$0<L<\pi$, let $f_{p,q,L}$ be the raked polynomial with constant term
+one and zeros of multiplicities $2p,2q$ at $0,L$. It exists uniquely,
+has exactly those prescribed multiplicities, and depends analytically
+on $L$, by \cite[Corollary 3.5]{BLN}. The two interpolation points fit
+inside an open semicircle, as required by that result.
+
+We use the following published geometric results from \cite{BLN}.
+Theorem 5.1(1) supplies
+a nonempty arc on which every configuration of positive even
+multiplicities with total $2k$ has a nonnegative interpolation
+polynomial and no additional zeros. Theorem 5.1(2) says that a maximal
+such arc is witnessed by a two-endpoint polynomial which is
+nonnegative and has an additional zero in the opposite arc.
+Theorem 5.1(3) gives a single-crossing property: for fixed endpoint
+multiplicities, an endpoint separation at which this occurs separates
+strict positivity away from the endpoints from negativity somewhere.
+Finally, Lemma 5.7 identifies the maximal safe-arc length for all even
+multiplicities with the ordinary neighborliness threshold $\varphi_k$.
+
+Define $L(p,q)$ to be the separation in $(0,\pi)$ at which
+$f_{p,q,L}$ is nonnegative and has an additional zero, if such a
+separation exists; otherwise set $L(p,q)=\pi$. The single-crossing
+property makes the separation unique when it exists: the construction
+in Lemma~\ref{lem:geometric-sign} places every such additional zero
+in the required opposite arc $(\pi,\pi+L)$. Our analytic
+root theorem below will show that the fallback value $\pi$ never
+occurs for positive $p,q$.
+
+\begin{proposition}[Published critical-arc reduction]
+\label{prop:geometric-reduction}
+For every $k\ge2$,
+\begin{equation}\label{eq:geometric-min}
+ \varphi_k=\min_{\substack{p,q\ge1\\p+q=k}}L(p,q),
+ \qquad L(p,q)=L(q,p).
+\end{equation}
+\end{proposition}
+\begin{proof}
+The notation in \eqref{eq:geometric-min} packages consequences of the
+published results just stated. If $L<\varphi_k$, place $0,L$ strictly
+inside a slightly longer open arc whose length is still below
+$\varphi_k$. The safe-arc property, together with Lemma 5.7 of
+\cite{BLN}, implies positivity of every $f_{p,q,L}$ away from its
+prescribed zeros. Hence $L(p,q)\ge\varphi_k$ for every split.
+Conversely, Theorem 5.1(2) supplies endpoint multiplicities
+$2p,2q$ at an extremal arc of length $\varphi_k$, and an additional
+zero in the opposite arc. Rotation and uniqueness of interpolation
+identify that polynomial with $f_{p,q,\varphi_k}$. Single crossing
+therefore gives $L(p,q)=\varphi_k$ for this split.
+
+Reflection $t\mapsto L-t$ preserves the raked harmonic space and
+the constant term, exchanges the endpoint multiplicities, and
+preserves nonnegativity and additional zeros. Uniqueness gives
+$f_{p,q,L}(L-t)=f_{q,p,L}(t)$ and hence the symmetry.
+\end{proof}
+
+The passage supplied by \cite[Lemma 5.7]{BLN} is essential. Failure of a particular
+polynomial with high endpoint multiplicities to be nonnegative does
+not by itself imply that the ordinary two-point segment fails to be
+a face. The cited lemma supplies the passage from the multiplicity
+problem to the neighborliness problem.
+
+The global minimum identification in Proposition~\ref{prop:geometric-reduction}
+is also formally proved in Lean for the symmetric moment curve and its
+exposed faces, with no additional geometric hypothesis.
+
+\subsection{Construction of the interpolation polynomial}
+
+Fix a physical split $p\le q$, and write
+\[
+ k=p+q,\qquad h=q-p=k-2p,\qquad
+ a=k-1-h=2p-1,\qquad b=k-1+h=2q-1.
+\]
+Thus $0\le h\le k-2$ and $h\equiv k\pmod2$. The balanced physical
+index is $h=0$ when $k$ is even and $h=1$ when $k$ is odd.
+For $0<L<\pi$, set
+\[
+ W(u)=\sin^a u\,\sin^b(L-u),\qquad
+ Z=\int_0^L W(u)e^{iu}\dd u.
+\]
+There is a unique phase $s\in(0,L)$ with $Z=|Z|e^{is}$.
+Indeed,
+\[
+ \Re(e^{-iL/2}Z)=\int_0^L W(u)\cos(u-L/2)\dd u>0,
+\]
+while $\Im Z>0$ and $\Im(e^{-iL}Z)<0$. These three strict
+inequalities place $Z$ in the open sector with arguments between
+$0$ and $L$ and exclude zero. In particular,
+\begin{equation}\label{eq:phase-moment}
+ \int_0^L W(u)\sin(s-u)\dd u=0.
+\end{equation}
+Define
+\begin{align*}
+ I_{\mathrm{in}}&=\int_0^s W(u)\sin(s-u)\dd u,\\
+ I_{\mathrm{out}}&=\int_L^\pi
+ \sin^a u\,\sin^b(u-L)\sin(u-s)\dd u.
+\end{align*}
+Both integrals are strictly positive. The following criterion is
+\cite[Theorem 3]{Ivanisvili}; we give the proof to fix all signs and
+normalizations.
+
+\begin{lemma}[Two-integral sign criterion]\label{lem:geometric-sign}
+The polynomial $f_{p,q,L}$ is nonnegative on $\mathbb S$ if and only
+if $I_{\mathrm{in}}\le I_{\mathrm{out}}$. It is strictly positive
+away from its prescribed zeros if and only if the inequality is
+strict. At equality it has exactly one additional zero, at $s+\pi$,
+of multiplicity two.
+\end{lemma}
+\begin{proof}
+Let
+\[
+ g(t)=\sin^a t\,\sin^b(t-L)\sin(t-s),\qquad
+ G(t)=\int_0^t g(u)\dd u.
+\]
+Because $b$ is odd, $g(u)=W(u)\sin(s-u)$ on $(0,L)$.
+Equation~\eqref{eq:phase-moment} gives $G(0)=G(L)=0$.
+The signs of $g$ on $(0,s),(s,L),(L,\pi)$ are respectively
+$+,-,+$. Consequently
+\[
+ G(s)=I_{\mathrm{in}},\qquad G(\pi)=I_{\mathrm{out}}.
+\]
+The product $g$ consists of $a+b+1=2k-1$ sine factors, so its
+exponential expansion has only odd frequencies, all of absolute
+value at most $2k-1$. Thus its primitive has precisely the allowed
+raked form. Moreover $g(t+\pi)=-g(t)$, and therefore
+\begin{equation}\label{eq:primitive-affine-symmetry}
+ G(t+\pi)=I_{\mathrm{out}}-G(t).
+\end{equation}
+Averaging this identity over a period shows that the constant
+Fourier coefficient of $G$ is $I_{\mathrm{out}}/2$.
+At $0$ and $L$, $g$ has exact orders $a$ and $b$, respectively,
+since the remaining sine factors are nonzero there. The vanishing
+of $G$ at both endpoints shows that
+\[
+ f_{p,q,L}(t)=\frac{2G(t)}{I_{\mathrm{out}}}
+\]
+has constant term one and the exact zero orders $a+1=2p$ and
+$b+1=2q$; uniqueness of interpolation identifies it with the
+prescribed polynomial.
+
+On $[0,L]$, $G$ rises from zero to $I_{\mathrm{in}}$ and falls
+back to zero. On $[L,\pi]$, it rises from zero to
+$I_{\mathrm{out}}$. Identity~\eqref{eq:primitive-affine-symmetry}
+determines the other semicircle and proves the sign assertions.
+At equality its only new zero is $s+\pi$. Since
+$g'(s)=-W(s)$, one has
+\[
+ f_{p,q,L}''(s+\pi)=\frac{2W(s)}{I_{\mathrm{out}}}>0,
+\]
+which proves exact multiplicity two.
+\end{proof}
+
+An additional zero together with nonnegativity characterizes equality.
+When $I_{\mathrm{in}}>I_{\mathrm{out}}$, there are additional
+crossing zeros as well, and the polynomial is negative at $s+\pi$.
+This distinction is part of the definition of the critical length.
+
+\subsection{Both projective substitutions}
+
+Put
+\[
+ r=-\cos L,\qquad Q_r(x)=x^2-2rx+1,\qquad K=k+\tfrac12,
+ \qquad J_j(r)=\int_0^\infty x^jQ_r(x)^{-K}\dd x.
+\]
+For $-1<r<1$, the quadratic is strictly positive because
+$Q_r(x)=(x-r)^2+1-r^2$. The moments are finite and positive for
+every integer $0\le j<2k$: the behavior is $O(x^j)$ at zero and
+$O(x^{j-2k-1})$ at infinity. Define
+\[
+ \mu_h(r)=\frac{J_{k-h}(r)}{J_{k-1-h}(r)}.
+\]
+We suppress $k$ from the notation when it is fixed.
+
+On the inner arc $0<u<L$, use
+\[
+ x=\frac{\sin u}{\sin(L-u)}.
+\]
+This is an increasing bijection from $(0,L)$ to $(0,\infty)$,
+with inverse identities
+\begin{equation}\label{eq:inner-projective-change}
+ \sin u=\frac{x\sin L}{\sqrt{Q_r(x)}},\qquad
+ \sin(L-u)=\frac{\sin L}{\sqrt{Q_r(x)}},\qquad
+ \dd u=\frac{\sin L}{Q_r(x)}\dd x.
+\end{equation}
+Writing initially $\widetilde\mu=\sin s/\sin(L-s)$, the sine
+kernel becomes
+\[
+ \sin(s-u)=\frac{\sin(L-s)(\widetilde\mu-x)}{\sqrt{Q_r(x)}}.
+\]
+The full signed identity~\eqref{eq:phase-moment} consequently says
+$\widetilde\mu J_a=J_{a+1}$. Its positive finite denominator gives
+$\widetilde\mu=\mu_h(r)$, so $u=s$ corresponds to $x=\mu_h(r)$.
+
+The outer arc requires a different branch. For $L<u<\pi$, set
+\[
+ x=\frac{\sin u}{\sin(u-L)}.
+\]
+Here $x$ decreases from infinity to zero, and
+\begin{equation}\label{eq:outer-projective-change}
+ \sin u=\frac{x\sin L}{\sqrt{Q_{-r}(x)}},\qquad
+ \sin(u-L)=\frac{\sin L}{\sqrt{Q_{-r}(x)}},\qquad
+ \dd u=-\frac{\sin L}{Q_{-r}(x)}\dd x.
+\end{equation}
+Using $\cos u=(x\cos L-1)/\sqrt{Q_{-r}(x)}$ gives
+\[
+ \sin(u-s)=\frac{\sin(L-s)(\mu_h(r)+x)}{\sqrt{Q_{-r}(x)}}.
+\]
+The negative Jacobian cancels the reversal of integration limits.
+Thus both branches yield the same positive factor
+\[
+ \mathcal C(L,s)=(\sin L)^{2k-1}\sin(L-s),
+\]
+and
+\begin{equation}\label{eq:projective-integrals}
+ \begin{aligned}
+ M_h(r)&=\int_0^{\mu_h(r)}
+   (\mu_h(r)-x)x^{k-1-h}Q_r(x)^{-K}\dd x,\\
+ N_h(r)&=\int_0^\infty
+   (\mu_h(r)+x)x^{k-1-h}Q_{-r}(x)^{-K}\dd x,\\
+ I_{\mathrm{in}}&=\mathcal C(L,s)M_h(r),\qquad
+ I_{\mathrm{out}}=\mathcal C(L,s)N_h(r).
+ \end{aligned}
+\end{equation}
+In particular, the mean in the outer integral is $\mu_h(r)$,
+even though the outer quadratic has parameter $-r$.
+All the displayed integrals converge, and $N_h(r)>0$.
+
+Define the obstruction ratio
+\begin{equation}\label{eq:obstruction-definition}
+ F_h(r)=\frac{M_h(r)}{N_h(r)}.
+\end{equation}
+These formulas also define $F_h$ for every integer
+$0\le h\le k-2$, without imposing physical parity. The physical
+interpretation is imposed only when $h\equiv k\pmod2$.
+For a physical split, the exact identity
+\begin{equation}\label{eq:geometric-analytic-sign}
+ I_{\mathrm{out}}-I_{\mathrm{in}}
+ =\mathcal C(L,s)N_h(r)\bigl(1-F_h(r)\bigr)
+\end{equation}
+preserves the safety and criticality signs in
+Lemma~\ref{lem:geometric-sign}.
+
+The map $L\mapsto-\cos L$ is an increasing bijection from
+$(0,\pi)$ onto $(-1,1)$. Thus each unique root of $F_h(r)=1$
+identifies a unique geometric critical length below $\pi$.
+Lemma~\ref{lem:analytic-critical-root} proves existence and
+uniqueness for all the analytic indices just defined, including
+every physical split. In particular, the geometric convention
+$L(p,q)=\pi$ is eliminated without assuming balanced optimality.
+
+\subsection{The centered reference}
+
+Inversion $x\mapsto1/x$ gives $J_j=J_{2k-1-j}$, hence
+$\mu_0=J_k/J_{k-1}=1$. Let
+\[
+ A_k(r)=\frac12\int_0^{(1+r)/(1-r)}
+                  \frac{t^{k-1}}{\sqrt{1+t}}\dd t.
+\]
+The centered formula, equivalent to the balanced beta-integral
+calculation in \cite[Section 4]{Ivanisvili}, is
+\begin{equation}\label{eq:balanced-ratio}
+ F_0(r)=\frac{A_k(r)}{\B(1/2,k)},\qquad
+ N_0(r)=\frac{\B(1/2,k)}{2^{k-1}(1+r)^k}.
+\end{equation}
+Here $\B(u,v)=\int_0^1 t^{u-1}(1-t)^{v-1}\dd t$ is the beta
+function. To derive the numerator, put
+$y=(1+x)/\sqrt{Q_r(x)}$ in the integral defining $M_0$.
+For $0<x<1$,
+\[
+ \dd y=\frac{(1+r)(1-x)}{Q_r(x)^{3/2}}\dd x,
+ \qquad y^2-1=\frac{2(1+r)x}{Q_r(x)}.
+\]
+It follows that
+\[
+ M_0(r)=\frac{1}{2^{k-1}(1+r)^k}
+       \int_1^{\sqrt{2/(1-r)}}(y^2-1)^{k-1}\dd y
+       =\frac{A_k(r)}{2^{k-1}(1+r)^k}.
+\]
+For the denominator, use $y=(x-1)/\sqrt{Q_{-r}(x)}$.
+This coordinate is strictly increasing, with endpoint values
+\[
+ y(0)=-1,\qquad \lim_{x\to\infty}y(x)=1.
+\]
+Its differential and the complementary quadratic factor are
+\[
+ \dd y=\frac{(1+r)(1+x)}{Q_{-r}(x)^{3/2}}\dd x,
+ \qquad 1-y^2=\frac{2(1+r)x}{Q_{-r}(x)}.
+\]
+This gives the denominator in \eqref{eq:balanced-ratio} since
+$\int_{-1}^1(1-y^2)^{k-1}\dd y=\B(1/2,k)$.
+Differentiation yields
+\begin{equation}\label{eq:balanced-derivative}
+ F_0'(r)=\frac{(1+r)^{k-1}}
+ {\sqrt2\,\B(1/2,k)(1-r)^{k+1/2}}>0.
+\end{equation}
+The endpoint limits are $F_0(r)\to0$ as $r\to-1$ and
+$F_0(r)\to\infty$ as $r\to1$.
+
+Write $r_{h,k}$ for the unique root of $F_h(r)=1$ furnished by
+Lemma~\ref{lem:analytic-critical-root}. For even $k$, the physical
+balanced root is $r_{0,k}$; for odd $k$, it is $r_{1,k}$.
+The centered $F_0$ when $k$ is odd is an analytic reference,
+not an interpolation polynomial with inadmissible endpoint
+multiplicities. The balanced-endpoint comparison therefore requires
+separate arguments in the two parities.
+
+
+\section{Moment polynomials, normalization, and slopes}
+
+Throughout this section $k\ge2$ and $0\le h\le k-2$ are integers; formulas involving $h-1$ are asserted for $h\ge1$. No parity restriction is imposed. The estimates used later for uniform comparison state their additional range assumptions explicitly.
+
+All integrals have their usual convergent analytic meaning. For $0\le j\le2k-1$, the integrand defining $J_j$ is $O(x^j)$ at zero and $O(x^{j-2k-1})$ at infinity. If $r$ ranges over a compact subinterval of $(-1,1)$, then $Q_r(x)$ is bounded above and below by positive constant multiples of $1+x^2$. Each parameter differentiation used below therefore admits an integrable majorant. For the inner integral with moving endpoint, one may first substitute $x=\mu_h(r)y$, $0\le y\le1$; the mean is positive and smooth by the finite polynomial formula proved below. These observations justify all differentiations and integrations by parts in this section.
+
+\subsection{Positive moment polynomials}
+
+Inversion $x\mapsto1/x$ gives $J_j=J_{2k-1-j}$, in particular
+$J_k=J_{k-1}$ and $\mu_0=1$. Integration of the derivative of
+$x^{j+1}Q_r(x)^{-k+1/2}$, for $0\le j\le2k-3$, gives
+\[
+ (2k-j-2)J_{j+2}=r(2k-2j-3)J_{j+1}+(j+1)J_j.
+\]
+Let $[k-1]_h=\prod_{\ell=1}^h(k-\ell)$, with the empty product equal to one.
+For the polynomial identities we allow $0\le h\le k-1$, one index beyond the obstruction range. The quantities
+\[
+ D_h(r)=[k-1]_h\frac{J_{k-1-h}(r)}{J_{k-1}(r)}
+\]
+satisfy
+\[
+ D_0=1,\qquad D_1=k-r,\qquad
+ D_{h+1}=(k^2-h^2)D_{h-1}-(2h+1)rD_h.
+\]
+The recurrence is used for $1\le h\le k-2$. They have the explicit
+positive-coefficient representation
+\[
+ D_h(r)=[k-1]_h\Phi_h(1-r),\qquad
+ \Phi_h(v)=\sum_{j=0}^h
+ \frac{(h+j)!}{(h-j)!j!2^j\prod_{\ell=1}^j(k-\ell)}v^j.
+\]
+One verifies this by substituting the coefficients into
+\[
+ (k-h-1)\Phi_{h+1}
+ =(k+h)\Phi_{h-1}-(2h+1)(1-v)\Phi_h;
+\]
+the initial terms are $\Phi_0=1$ and $\Phi_1=1+v/(k-1)$.
+In classical notation these are the Jacobi specializations
+\[
+ D_h(r)=(-1)^h h!P_h^{(-k,k)}(r),\qquad
+ \Phi_h(v)={}_2F_1(-h,h+1;1-k;v/2),
+\]
+as follows coefficient by coefficient from \cite[Eq.~18.5.7]{DLMF}.
+The hypergeometric series is terminating before its denominator parameter
+can vanish. Here the Jacobi polynomials are used algebraically; their
+usual orthogonality assumptions do not hold for the parameter $-k$.
+Consequently,
+\[
+ \mu_h=\frac{(k-h)D_{h-1}}{D_h}
+       =\frac{\Phi_{h-1}(1-r)}{\Phi_h(1-r)}.
+\]
+
+The following polynomial form of the Biernacki--Krzy\'z
+coefficient-ratio lemma \cite[Lemma 1]{BK} will be used repeatedly.
+If $P(v)=\sum a_jv^j$ has positive coefficients and $B(v)=\sum b_jv^j$
+with $b_j/a_j$ decreasing in $j$, then $B/P$ decreases for $v>0$.
+Indeed, the numerator of its derivative is
+\[
+ \sum_{i<j}(j-i)a_i a_j
+ \left(\frac{b_j}{a_j}-\frac{b_i}{a_i}\right)v^{i+j-1}\le0.
+\]
+Returning to the obstruction range $1\le h\le k-2$, the coefficient
+ratios of $\Phi_{h-1}/\Phi_h$ are $(h-j)/(h+j)$,
+with the ratio at $j=h$ equal to zero. They strictly decrease, so $\mu_h$
+strictly increases with $r$. Put $d=1-\mu_h$ and $v=1-r$.
+The coefficient ratios of $(\Phi_h-\Phi_{h-1})/v$ to $\Phi_h$ are
+\[
+ \frac{h-j}{k-j-1},\qquad 0\le j\le h.
+\]
+These also strictly decrease. Thus $d/v$ decreases with $v$, and
+\begin{equation}\label{eq:mean-bound-uniform}
+ 0<\mu_h'\le\frac{1-\mu_h}{1-r},\qquad
+ \frac{1-\mu_h}{1-r}\le\frac{h}{k-1}.
+\end{equation}
+At $r=-1$, $Q_{-1}(x)=(1+x)^2$ and beta integration gives
+\[
+ \mu_h(-1)=\frac{k-h}{k+h}\ge\frac1{k-1}.
+\]
+Therefore $\mu_h(r)\ge1/(k-1)$ throughout $(-1,1)$.
+At the other endpoint, $\mu_h(1)=1$ by the positive polynomial formula. Endpoint values of these rational functions denote their continuous one-sided extensions. Combining the preceding estimates, including $\mu_0=1$, gives
+\begin{equation}\label{eq:mean-basic-bounds}
+ \frac{k-h}{k+h}\le\mu_h(r)\le1,
+ \qquad r\le\mu_h(r),\qquad -1<r<1.
+\end{equation}
+For $h>0$, the upper bound is strict because $\Phi_h(v)>\Phi_{h-1}(v)$ for $v>0$. The second inequality follows from
+$(1-\mu_h)/(1-r)\le h/(k-1)\le1$.
+
+\subsection{Exact outer normalization}
+
+Write $(k)_h=k(k+1)\cdots(k+h-1)$ for a rising factorial and put
+$A_h=(k)_h/D_h$. The recurrence gives the polynomial identity
+\[
+ D_h(r)D_{h-1}(-r)+D_{h-1}(r)D_h(-r)
+ =2[k-1]_{h-1}(k)_h.
+\]
+For a direct induction, its left side at $h=1$ is $2k$; advancing from
+$h-1$ to $h$ multiplies it by $k^2-(h-1)^2$, since the terms linear in
+$rD_{h-1}(r)D_{h-1}(-r)$ cancel.
+Substituting the moment formulas into
+$N_h=J_{k-h}(-r)+\mu_hJ_{k-1-h}(-r)$ therefore proves
+\[
+ N_h(r)=A_h(r)N_0(r).
+\]
+The substitution $t=(x-1)/\sqrt{Q_{-r}(x)}$ in $N_0$ gives
+\begin{equation}\label{eq:outer-normalization-uniform}
+ N_0(r)=\frac{\mathrm B(1/2,k)}{2^{k-1}(1+r)^k}.
+\end{equation}
+Indeed, $dt=(1+r)(1+x)Q_{-r}(x)^{-3/2}dx$ and
+$1-t^2=2(1+r)x/Q_{-r}(x)$, while $t$ ranges from $-1$ to $1$.
+
+\subsection{The Riccati equation and an exact differentiation formula}
+
+Differentiating the finite polynomial formula, or inducting in its recurrence,
+gives
+\[
+ (1-r^2)D_h'=(k+h)(k-h)D_{h-1}-(k+hr)D_h.
+\]
+Using $\mu_h=(k-h)D_{h-1}/D_h$ and the recurrence once more yields
+\begin{equation}\label{eq:mean-riccati-uniform}
+ (1-r^2)\mu_h'=(k-h)+2hr\mu_h-(k+h)\mu_h^2.
+\end{equation}
+It also follows from the outer normalization that
+\[
+ -\frac{N_h'}{N_h}
+ =\frac{D_h'}{D_h}+\frac{k}{1+r}
+ =\frac{(k+h)(\mu_h-r)}{1-r^2}.
+\]
+For brevity write $\mu=\mu_h$, $N=N_h$, $Q=Q_r$,
+$a=k-1-h$, and $K=k+1/2$.
+The preceding identities imply the exact differential identity
+\begin{align*}
+ \frac{\partial}{\partial r}
+ \left\{\frac{(x-\mu)x^aQ(x)^{-K}}{N}\right\}
+ &=\frac{\partial}{\partial x}
+ \left\{-\frac{x^{a+1}[(\mu-r)x+1-r\mu]}
+ {(1-r^2)NQ(x)^K}\right\}.
+\end{align*}
+This can be checked by multiplying through by $NQ^{K+1}/x^a$:
+both sides are cubic polynomials in $x$, and their coefficients agree
+using~\eqref{eq:mean-riccati-uniform} and the displayed formula for $-N'/N$.
+There is no moving-endpoint term on integrating to $x=\mu$, since the
+integrand there vanishes; the primitive vanishes at $x=0$ since $a+1\ge2$.
+At $x=\mu$, its bracket equals $Q(\mu)$. Hence
+\begin{equation}\label{eq:F-derivative-uniform}
+ F_h'(r)=\frac{\mu_h^{k-h}}
+ {(1-r^2)N_h(r)Q_r(\mu_h)^{k-1/2}}>0.
+\end{equation}
+In the centered case this is
+\[
+ F_0'(r)=\frac{(1+r)^{k-1}}
+ {\sqrt2\,\mathrm B(1/2,k)(1-r)^{k+1/2}}.
+\]
+Writing $z=(1-\mu_h)^2/[2(1-r)\mu_h]$ and
+$\rho_h=F_h'/F_0'$ gives the useful closed form
+\begin{equation}\label{eq:rho-uniform}
+ \rho_h(r)=\frac1{A_h}\mu_h^{k-h}
+ \left(\frac{2(1-r)}{Q_r(\mu_h)}\right)^{k-1/2}
+ =\frac1{A_h\mu_h^{h-1/2}(1+z)^{k-1/2}}.
+\end{equation}
+
+\subsection{Strictly decreasing slope ratios}
+
+Assume $1\le h\le k-2$; the centered ratio is $\rho_0\equiv1$.
+Put $c=1-r^2$ and $d=1-\mu_h$. Differentiating the first expression in
+\eqref{eq:rho-uniform} gives
+\[
+ (\log\rho_h)'=\frac{D_h'}{D_h}+(k-h)\frac{\mu_h'}{\mu_h}
+ +(k-\tfrac12)\left\{-\frac1{1-r}
+ -\frac{2(\mu_h-r)\mu_h'-2\mu_h}{Q_r(\mu_h)}\right\}.
+\]
+Substitution of the Riccati equation and cancellation give
+\begin{equation}\label{eq:rho-log-derivative-uniform}
+ c\mu_h Q_r(\mu_h)(\log\rho_h)'
+ =(c\mu_h')^2-(2k-\tfrac12)(1+r)\mu_h d^2.
+\end{equation}
+By~\eqref{eq:mean-bound-uniform}, $c\mu_h'\le(1+r)d$.
+Since $\mu_h\ge1/(k-1)$,
+\[
+ (2k-\tfrac12)\mu_h\ge\frac{2k-1/2}{k-1}>2>1+r.
+\]
+The right side of~\eqref{eq:rho-log-derivative-uniform} is therefore strictly
+negative. Thus $\rho_h$ strictly decreases on $(-1,1)$.
+Equivalently, $F_h$ is a strictly concave function of $F_0$.
+In particular, for any $r,\tau\in(-1,1)$,
+\begin{equation}\label{eq:tangent-uniform}
+ F_h(r)\le F_h(\tau)+\rho_h(\tau)[F_0(r)-F_0(\tau)].
+\end{equation}
+
+\subsection{Existence and uniqueness of the critical parameters}
+
+\begin{lemma}\label{lem:analytic-critical-root}
+For every integer $k\ge2$ and every integer $0\le h\le k-2$, the function $F_h$ is continuous and strictly increasing on $(-1,1)$, with
+\[
+ \lim_{r\downarrow-1}F_h(r)=0,
+ \qquad \lim_{r\uparrow1}F_h(r)=+\infty.
+\]
+Consequently there is a unique $r_{h,k}\in(-1,1)$ satisfying $F_h(r_{h,k})=1$.
+\end{lemma}
+\begin{proof}
+Continuity and strict increase follow from the differentiation formula
+\eqref{eq:F-derivative-uniform}; for $h=0$ they also follow directly from
+\eqref{eq:balanced-ratio} and \eqref{eq:balanced-derivative}.
+On $-1<r\le0$ we have $Q_r(x)\ge1+x^2$ and $0<\mu_h\le1$.
+The inner integral is therefore bounded by $\int_0^1x^{k-1-h}\dd x$.
+By contrast, the exact outer normalization diverges as $r\downarrow-1$:
+$D_h(-1)=(k+1)_h>0$, while $N_0(r)$ contains the factor $(1+r)^{-k}$.
+Thus $F_h(r)\to0$.
+
+For $h>0$, the finite polynomial formulas give
+$D_h(1)=[k-1]_h$ and $\mu_h(r)\to1$ as $r\uparrow1$.
+The deficit estimate gives
+\[
+ 0\le z(r)=\frac{(1-\mu_h(r))^2}{2(1-r)\mu_h(r)}
+ \le\frac{h^2(1-r)}{2(k-1)^2\mu_h(r)}\longrightarrow0.
+\]
+The closed formula \eqref{eq:rho-uniform} consequently yields
+\begin{equation}\label{eq:rho-right-limit}
+ \lim_{r\uparrow1}\rho_h(r)=\frac{[k-1]_h}{(k)_h}>0.
+\end{equation}
+Thus $F_h'\ge cF_0'$ on some terminal interval, for a constant $c>0$.
+The divergence of $F_0$ in \eqref{eq:balanced-ratio}, integrated through this inequality, implies the divergence of $F_h$.
+The intermediate value theorem and strict increase now give a unique crossing of one.
+\end{proof}
+
+We henceforth use the continuous extension $F_h(-1)=0$ when integrating a derivative from the left endpoint. This notation never assigns a finite value to the divergent outer integral at $r=-1$. In particular,
+\eqref{eq:rho-right-limit} gives $\rho_1(1)=(k-1)/k$ whenever $k\ge3$.
+
+\section{A sharp slope bound at the right angle}
+
+Fix integers $k\ge4$ and $1\le h\le k-2$, and write $x=h/k$.
+
+\begin{lemma}\label{lem:rho-zero}
+For the stated $k,h$,
+\begin{equation}\label{new:recalled-right-angle-estimate}
+ \log\rho_h(0)
+ \le \frac{h^2}{24\bigl(k-\tfrac12\bigr)
+                     \bigl((k-\tfrac12)^2-h^2\bigr)}
+ <\frac{x^2}{32}.
+\end{equation}
+In particular, $\rho_h(0)\le1+x^2/16$.
+\end{lemma}
+\begin{proof}
+Put $\alpha=(k-h)/2$, $\beta=(k+h)/2$, and $b=k-1/2$.
+At $r=0$, beta integration gives
+\[
+ \mu_*=\frac{\Gamma(\alpha+1/2)\Gamma(\beta)}
+ {\Gamma(\alpha)\Gamma(\beta+1/2)}.
+\]
+The moment-polynomial normalization and the gamma duplication formula give
+\[
+ \frac{D_h(0)}{(k)_h}
+ =\frac{\Gamma(k)}{\mu_*^{1/2}
+ \sqrt{\Gamma(k-h)\Gamma(k+h)}}.
+\]
+Consequently, with $t=-\log\mu_*$,
+\[
+ \begin{aligned}
+ \log\rho_h(0)
+ &=\log\Gamma(k)
+   -\frac{\log\Gamma(k-h)+\log\Gamma(k+h)}2\\[2pt]
+ &\qquad-b\log\cosh t+ht.
+ \end{aligned}
+\]
+The strictly concave expression $ht-b\log\cosh t$ is maximized at
+$\tanh t=h/b$, since $h<b$. Define
+\[
+ R(y)=\log\Gamma(y+1/2)-y\log y+y-\tfrac12\log(2\pi).
+\]
+Substitution of this maximum and cancellation of the elementary terms yield
+\[
+ \log\rho_h(0)\le R(b)-\frac{R(b-h)+R(b+h)}2.
+\]
+The function $R(y)+1/(24y)$ is convex for $y>0$. The needed convexity
+is the standard trigamma lower bound in
+\cite[Lemma 2.5, Eq.~(2.1)]{YQCZ}, after the substitution $x=y-1/2$.
+For completeness, the same Laplace-kernel argument gives a direct proof.
+The trigamma
+series $\psi_1(y+1/2)=\sum_{n\ge0}(n+y+1/2)^{-2}$, integrated term by
+term against its positive Laplace representation, gives
+\[
+ \left(R(y)+\frac1{24y}\right)''
+ =\int_0^\infty e^{-yu}
+ \left\{\frac{u}{2\sinh(u/2)}-1+\frac{u^2}{24}\right\}\,du\ge0.
+\]
+To see the last sign directly, put $w=u/2$ and multiply the bracket by
+$6\sinh w>0$. The result is
+\[
+ 6w+(w^2-6)\sinh w
+ =\sum_{n\ge2}\frac{(2n)(2n+1)-6}{(2n+1)!}\,w^{2n+1}>0.
+\]
+Midpoint convexity therefore gives
+\[
+ R(b)-\frac{R(b-h)+R(b+h)}2
+ \le -\frac1{24b}+\frac1{48}\left(\frac1{b-h}+\frac1{b+h}\right)
+ =\frac{h^2}{24b(b^2-h^2)}.
+\]
+Finally, $h\le k-2$ implies
+\[
+ 24b(b^2-h^2)-32k^2
+ \ge40k^2-126k+45>0\qquad(k\ge4).
+\]
+Thus the logarithmic bound is less than $x^2/32$.
+The inequality $e^u\le1+2u$ for $0\le u\le1/32$ proves the last assertion.
+\end{proof}
+
+\section{A beta contraction bound at the right-angle parameter}
+
+For $p,q>0$ put
+\[
+ T(p,q)=\frac12\operatorname{TV}
+ \bigl(\operatorname{Beta}(p,q+1/2),
+       \operatorname{Beta}(p+1/2,q)\bigr),
+\]
+where $\operatorname{TV}(P,Q)=\tfrac12\int|dP-dQ|$.
+At $r=0$, the projective integrals identify
+\begin{equation}\label{new:beta-identification}
+ F_h(0)=T(p,q),\qquad p=(k-h)/2,\quad q=(k+h)/2.
+\end{equation}
+Here is the identification explicitly. Put
+\[
+ w(x)=x^{2p-1}(1+x^2)^{-(p+q+1/2)},\qquad
+ J=\int_0^\infty w(x)\,\dd x,\qquad
+ \mu=\frac{\int_0^\infty xw(x)\,\dd x}{J}.
+\]
+The two probability densities
+\[
+ \varphi(x)=\frac{w(x)}J,\qquad
+ \psi(x)=\frac{xw(x)}{\mu J}
+\]
+cross at $x=\mu$, with $\varphi>\psi$ to its left. Consequently
+\[
+ \operatorname{TV}(\varphi,\psi)
+ =\int_0^\mu(\varphi-\psi)\,\dd x
+ =\frac1{\mu J}\int_0^\mu(\mu-x)w(x)\,\dd x.
+\]
+At $r=0$ the outer normalization is $N_h=2\mu J$, so the last
+quantity is $2F_h(0)$. Under the change of variables
+$y=x^2/(1+x^2)$, the two densities become respectively
+$\operatorname{Beta}(p,q+1/2)$ and
+$\operatorname{Beta}(p+1/2,q)$. Total variation is unchanged by this
+bijective change of variables, proving \eqref{new:beta-identification}.
+The same argument identifies the centered integral with $T(p,p)$
+for real $p>0$ whenever that integral is used below.
+
+\begin{lemma}[Contraction under increasing beta parameters]\label{new:beta-contraction}
+For all $p,q>0$ and $\delta_p,\delta_q\ge0$,
+\[
+ T(p+\delta_p,q+\delta_q)\le T(p,q).
+\]
+\end{lemma}
+\begin{proof}
+Write $S=p+q+1/2$ and $\delta=\delta_p+\delta_q$. If $\delta=0$
+there is nothing to prove. For $\delta>0$, let
+$B\sim\operatorname{Beta}(S,\delta)$ and
+$V\sim\operatorname{Beta}(\delta_p,\delta_q)$ be mutually independent and independent of $Y$,
+with the degenerate interpretations $V=0$ when $\delta_p=0$ and
+$V=1$ when $\delta_q=0$.
+Apply the Markov kernel
+\[
+ Y\longmapsto BY+(1-B)V.
+\]
+Here is a direct verification of the beta/Dirichlet averaging identity
+(cf.~\cite[Lemma 3.1]{Sethuraman}). Let $A_0,A_1,C_0,C_1$ be independent
+unit-rate gamma variables of respective shapes
+$\alpha,\beta,\delta_p,\delta_q$, where $\alpha+\beta=S$; interpret a zero shape among the $C_i$ as the constant zero. The change of variables from two gamma variables to their sum and their ratio shows that
+\[
+ Y=\frac{A_0}{A_0+A_1},\quad
+ B=\frac{A_0+A_1}{A_0+A_1+C_0+C_1},\quad
+ V=\frac{C_0}{C_0+C_1}
+\]
+have the stated laws and independence. Their mixture satisfies
+\[
+ BY+(1-B)V=\frac{A_0+C_0}{A_0+A_1+C_0+C_1},
+\]
+which has the law
+$\operatorname{Beta}(\alpha+\delta_p,\beta+\delta_q)$.
+The mixing variables depend on $\alpha,\beta$ only through their sum $S$.
+Hence the same Markov kernel sends both distributions defining $T(p,q)$
+to the corresponding distributions defining $T(p+\delta_p,q+\delta_q)$.
+For a signed density $f-g$ and a Markov kernel $K$, integration of
+$|K(f-g)|\le K|f-g|$ proves contraction of total variation. This gives the assertion.
+\end{proof}
+
+\begin{lemma}[A uniform right-angle bound]\label{new:physical-right-angle}
+For integers $p,q\ge1$ with $p+q\ge4$,
+\[
+ T(p,q)<\frac18.
+\]
+\end{lemma}
+\begin{proof}
+Symmetry permits $p\le q$. If $p=1$, then $q\ge3$ and contraction
+bounds $T(p,q)$ by $T(1,3)$. If $p\ge2$, contraction bounds it by
+$T(2,2)$. The exact base values are
+\[
+ T(1,3)=\frac{169857}{1419857},\qquad
+ \frac18-T(1,3)=\frac{61001}{11358856}>0,
+ \qquad
+ T(2,2)=\frac12-\frac{9\sqrt2}{32}<\frac18.
+\]
+For the first value, the projective mean is $\mu=8/15$, and
+$\mu/\sqrt{1+\mu^2}=8/17$; integration of
+$(\mu-x)x(1+x^2)^{-9/2}$ gives the displayed rational number.
+For the second, use \eqref{eq:balanced-ratio} at $k=4$ and $r=0$;
+its numerator is evaluated by the substitution $s=\sqrt{1+t}$.
+\end{proof}
+
+\section{The odd parameter and its physical balanced reference}
+
+For odd $k$, the physical balanced split has $h=1$. The foundational derivative and moment identities have already been proved without a parity assumption. We now compare every odd $h\ge3$ with $h=1$.
+
+\subsection{Concavity relative to the physical balanced split}
+
+\begin{lemma}\label{lem:odd-relative-rho}
+For $k\ge5$ and $3\le h\le k-2$,
+$\rho_h/\rho_1$ is strictly decreasing on $-1<r\le1/3$.
+\end{lemma}
+\begin{proof}
+Put $\mu=\mu_h(r)$, $\gamma_h=-(\log\rho_h)'$, $d=1-\mu$, and $v=1-r$.
+The mean bounds give $\mu\ge\mu(-1)=(k-h)/(k+h)\ge1/(k-1)$.
+The logarithmic derivative identity therefore implies, for $r\le1/3$,
+\[
+ \gamma_h\ge
+ \left(2k-\frac12-\frac{1+r}{\mu}\right)
+ \frac{d^2}{vQ_r(\mu)}
+ >\frac{2k}{3}\frac{d^2}{vQ_r(\mu)}.
+\]
+The Riccati identity and $\mu'>0$ imply
+\[
+ \frac{1-\mu^2}{Q_r(\mu)}>\frac hk.
+\]
+Also
+\[
+ Q_r(\mu)-\frac v2(1+\mu)^2
+ =\frac{1+r}{2}(1-\mu)^2\ge0.
+\]
+Consequently
+\[
+ \frac{d^2}{vQ_r(\mu)}
+ =\left(\frac{1-\mu^2}{Q_r(\mu)}\right)^2
+   \frac{Q_r(\mu)}{v(1+\mu)^2}
+ >\frac{h^2}{2k^2},
+\]
+and $\gamma_h>h^2/(3k)\ge3/k$.
+
+For $h=1$, the exact mean is $\mu_1=(k-1)/(k-r)$ and
+\[
+ \frac{(1-\mu_1)^2}{(1-r)Q_r(\mu_1)}
+ =\frac1{2k(k-1)+1-(2k-1)r}.
+\]
+Dropping the nonnegative squared-derivative term in the formula for
+$\gamma_1$ yields
+\[
+ \gamma_1\le
+ \frac{2k-1/2}{2k(k-1)+1-(2k-1)r}<\frac2k
+ \qquad(r\le1/3,\ k\ge5).
+\]
+Hence $(\log(\rho_h/\rho_1))'=-\gamma_h+\gamma_1<0$.
+\end{proof}
+
+\begin{lemma}\label{new:odd-root-localization}
+For every integer $k\ge4$, the unique critical parameter of $F_1$
+satisfies $r_{1,k}<1/3$.
+\end{lemma}
+\begin{proof}
+The critical root of $F_1$ lies in this interval. Indeed,
+$\rho_1(1)=(k-1)/k$ and $\rho_1$ is decreasing, so
+$F_1(r)\ge(1-1/k)F_0(r)$. The balanced beta integral gives
+\[
+ F_0(1/3)\ge \left.F_0(1/3)\right|_{k=4}=\frac{1+\sqrt3}{2}.
+\]
+For the numerator, write $A_k(1/3)=\tfrac12\int_0^2t^{k-1}/\sqrt{1+t}\,dt$.
+Writing $w_k(t)=t^{k-1}/\sqrt{1+t}$, the difference satisfies
+\[
+ A_{k+1}(1/3)-A_k(1/3)
+ =\frac12\int_0^1(1-t)\{w_k(2-t)-w_k(t)\}\dd t>0,
+\]
+because $w_k$ is strictly increasing for $k\ge2$.
+Meanwhile $\B(1/2,k)$ decreases with $k$. Thus, for $k\ge4$,
+\[
+ F_1(1/3)\ge\frac{3(1+\sqrt3)}8>1.
+\]
+Since $F_1$ is increasing from zero, its critical parameter is smaller
+than $1/3$.
+\end{proof}
+
+For odd $k\ge5$ and $3\le h\le k-2$, Lemma~\ref{lem:odd-relative-rho}
+therefore shows that $F_h$ as a function of $F_1$ is concave up to and
+including the physical balanced root.
+
+\section{The tangent comparison and the estimates to be proved}
+\label{new:tangent-section}
+
+For a physical split $p+q=k$, $1\le p\le q$, the imbalance is $h=q-p$,
+and the balanced imbalance is $b=k\bmod2$. The strictly unbalanced
+physical indices are
+\[
+ \mathcal H_k=\{h\in\mathbb Z:2\le h\le k-2,\ h\equiv k\pmod2\}.
+\]
+This set is empty for $k=2,3$. For odd $k$, the centered function $F_0$
+remains an analytic reference, while $F_1$ represents the physical
+balanced split.
+
+Throughout the estimates below, $k\ge4$ and $1\le h\le k-2$ are
+integers unless a different range is stated. No parity condition is
+imposed unless explicitly specified. We abbreviate
+\[
+ u=\frac{h^2}{k^2},\qquad \tau=\frac1k,\qquad
+ a=F_0(0),\qquad f=F_0(\tau),\qquad H=F_h(0),
+\]
+so $0<u<1$. For $b=0$ or $1$, define the tangent value
+\begin{equation}\label{new:tangent-definition}
+ T_{h\mid b}=F_h(\tau)+
+ \frac{\rho_h(\tau)}{\rho_b(\tau)}\bigl(1-F_b(\tau)\bigr),
+ \qquad \rho_0\equiv1.
+\end{equation}
+In particular, $T_{h\mid0}=F_h(\tau)+\rho_h(\tau)(1-f)$.
+Integrating $F_h'=\rho_hF_0'$ on $[0,\tau]$, and using that $\rho_h$
+decreases, gives $F_h(\tau)\le H+\rho_h(0)(f-a)$. Rearrangement yields
+\begin{equation}\label{eq:new-tangent}
+ T_{h\mid0}\le1+(H-a)+(\rho_h(0)-1)(f-a)
+                   -(1-\rho_h(\tau))(1-f).
+\end{equation}
+The reference bounds proved next show $0<a<f<1$, so the two factors
+$f-a$ and $1-f$ are positive in every subsequent application. An upper
+bound for $\rho_h(0)-1$ can be substituted without any assumption
+that this difference is itself positive.
+
+We will prove $T_{h\mid k\bmod2}<1$ for every $h\in\mathcal H_k$.
+For even $k$, \eqref{eq:tangent-uniform} then compares $F_h$ at the
+centered critical root. For odd $k$, Lemma~\ref{lem:odd-relative-rho}
+and Lemma~\ref{new:odd-root-localization} provide the corresponding
+comparison relative to $F_1$.
+
+\section{Centered reference bounds}
+\label{new:reference-section}
+
+\subsection{An integration-by-parts bound}
+
+Put
+\[
+ B_k=\B(1/2,k),\qquad
+ I_k(R)=\int_0^R\frac{t^{k-1}}{\sqrt{1+t}}\,\dd t,
+ \qquad R_k=\frac{k+1}{k-1}.
+\]
+Equation~\eqref{eq:balanced-ratio} takes the form
+\[
+ F_0(r)=\frac{I_k((1+r)/(1-r))}{2B_k}.
+\]
+In particular \(a=I_k(1)/(2B_k)\) and
+\(f=I_k(R_k)/(2B_k)\).
+
+\begin{lemma}
+\label{new:centered-reference-upper}
+For every integer \(k\ge2\), let
+\[
+ d_k=1-\frac{k+1}{4k^2}.
+\]
+Then
+\begin{equation}
+\label{new:reference-ibp-bound}
+ F_0(1/k)
+ \le
+ \frac{R_k^k}{2kB_k\sqrt{1+R_k}\,d_k}
+ \le
+ \frac{R_k^k\sqrt{k-1}}
+      {2\sqrt{2\pi}\,k\,d_k}.
+\end{equation}
+Consequently,
+\begin{align}
+ F_0(1/k)&<\frac7{10} &&(k\ge4), \label{new:reference-seven-tenths}\\
+ F_0(1/k)&<\frac7{12} &&(k\ge6), \label{new:reference-seven-twelfths}\\
+ F_0(1/k)&<\frac{11}{20} &&(k\ge7), \label{new:reference-eleven-twentieths}\\
+ F_0(1/k)&<\frac{15}{32} &&(k\ge14).
+ \label{new:reference-fifteen-thirtyseconds}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Integration by parts gives
+\[
+ I_k(R)=\frac{R^k}{k\sqrt{1+R}}
+       +\frac1{2k}\int_0^R
+            \frac{t^k}{(1+t)^{3/2}}\,\dd t.
+\]
+Since \(t/(1+t)\le R/(1+R)\) on \(0\le t\le R\), the last integral
+is at most \(R I_k(R)/(1+R)\).  At \(R=R_k\),
+\[
+ 1-\frac{R_k}{2k(1+R_k)}
+ =1-\frac{k+1}{4k^2}=d_k>0.
+\]
+Rearranging proves the first inequality in
+\eqref{new:reference-ibp-bound}.
+
+For completeness, Jensen's inequality applied to a unit-rate gamma
+variable \(Y\) of shape \(k\) gives
+\[
+ \frac{\Gamma(k+1/2)}{\Gamma(k)}
+ =\mathbb E\sqrt{Y}\le\sqrt{k}.
+\]
+Thus \(B_k\ge\sqrt{\pi/k}\).  Substituting this and
+\(1+R_k=2k/(k-1)\) proves the second inequality.
+
+We record the elementary monotonicities used to make the constants
+uniform.  The functions \(R_k^k\) and \(\sqrt{k-1}/k\) decrease for real
+\(k>2\), and \(d_k\) increases.  For the first assertion,
+\[
+ \frac{d}{dk}\left(k\log\frac{k+1}{k-1}\right)
+ =\log\frac{k+1}{k-1}-\frac{2k}{k^2-1}<0.
+\]
+Indeed, putting \(x=1/k\),
+\[
+ \log\frac{1+x}{1-x}
+ =2\int_0^x\frac{\dd t}{1-t^2}
+ <\frac{2x}{1-x^2}.
+\]
+The other two monotonicities follow directly by differentiation.
+
+For \(k\ge5\), use \(R_k^k\le(3/2)^5<8\), \(d_k\ge47/50\), and
+\(\pi>3\) in \eqref{new:reference-ibp-bound}.  This gives
+\[
+ F_0(1/k)<\frac{80}{47\sqrt6}
+          <\frac{360}{517}<\frac7{10}.
+\]
+Here \(\sqrt6>22/9\), since \(486>484\), and the last comparison is
+\(3600<3619\).  At \(k=4\), direct integration yields
+\[
+ F_0(1/4)
+ =\frac12+\frac{103}{864}\sqrt{\frac83}
+ <\frac12+\frac{103}{864}\frac53
+ =\frac{1811}{2592}<\frac7{10}.
+\]
+For example, the exact value follows on putting \(w=\sqrt{1+t}\)
+in \(I_4(5/3)\), so that the integral becomes
+\(2\int_1^{\sqrt{8/3}}(w^2-1)^3\,\dd w\), and using \(B_4=32/35\).
+This proves \eqref{new:reference-seven-tenths}.
+
+For \(k\ge7\), use
+\[
+ R_k^k\le(4/3)^7<\frac{15}{2},\qquad d_k\ge\frac{47}{49},
+ \qquad \pi>\frac{25}{8}.
+\]
+The bound \((4/3)^7<15/2\) is the integer comparison
+\(32768<32805\).  Equation \eqref{new:reference-ibp-bound} now gives
+\[
+ F_0(1/k)
+ <\frac{105}{188}\sqrt{\frac3\pi}
+ <\frac{21\sqrt6}{94}
+ <\frac{1029}{1880}<\frac{11}{20}.
+\]
+We used \(\sqrt6<49/20\), whose square is \(2400<2401\);
+the final comparison is \(1029<1034\).
+This proves \eqref{new:reference-eleven-twentieths}.
+
+It remains to check \(k=6\) for
+\eqref{new:reference-seven-twelfths}, since \(11/20<7/12\).
+The following deliberately rounded bounds suffice:
+\[
+ R_6^6=(7/5)^6<\frac{121}{16},\qquad
+ B_6=\frac{512}{693}>\frac{14}{19},\qquad
+ \sqrt{1+R_6}=\sqrt{\frac{12}{5}}>\frac{17}{11},\qquad
+ d_6=\frac{137}{144}>\frac{19}{20}.
+\]
+They follow respectively from
+\[
+ 1882384<1890625,\qquad
+ 9728>9702,\qquad
+ 1452>1445,\qquad
+ 2740>2736.
+\]
+Substitution in the first bound of
+\eqref{new:reference-ibp-bound} gives
+\[
+ F_0(1/6)
+ <
+ \frac{121/16}{12(14/19)(17/11)(19/20)}
+ =\frac{6655}{11424}<\frac7{12},
+\]
+where \(79860<79968\).
+
+Finally, for \(k\ge14\), use \(R_k^k<8\),
+\(d_k>31/32\), \(\sqrt{1+R_k}>\sqrt2\), and
+\(B_k>\sqrt{3/k}\).  Then
+\[
+ F_0(1/k)<\frac{128}{31\sqrt{6k}}
+ \le\frac{128}{31\sqrt{84}}
+ <\frac{128}{279}<\frac{15}{32}.
+\]
+The last two comparisons use \(84>81\) and \(4096<4185\).
+\end{proof}
+
+\subsection{Centered values at the right angle}
+
+\begin{lemma}
+\label{new:centered-zero-bounds}
+Let \(a_k=I_k(1)/(2B_k)\) for positive integers \(k\).
+Then \(a_k\) strictly decreases with \(k\), and
+\begin{equation}
+\label{new:centered-zero-recurrence}
+ a_k+a_{k+1}=\frac1{\sqrt2\,kB_k}.
+\end{equation}
+The following values and bounds hold:
+\begin{align}
+ a_4&=\frac12-\frac{9\sqrt2}{32}<\frac{17}{160}<\frac19,
+ \label{new:centered-zero-four}\\
+ a_6&=\frac12-\frac{151\sqrt2}{512}<\frac1{12},
+ \label{new:centered-zero-six}\\
+ a_7&=\frac{835\sqrt2}{2048}-\frac12<\frac5{64}.
+ \label{new:centered-zero-seven}
+\end{align}
+Moreover,
+\begin{equation}
+\label{new:centered-zero-lower}
+ a_k>\frac1{2\sqrt{\pi(2k+1)}}.
+\end{equation}
+In particular \(a_k>1/18\) for \(k\le12\), and \(a_k>1/20\)
+for \(k\le13\).
+\end{lemma}
+
+\begin{proof}
+Integrating the derivative of \(t^k\sqrt{1+t}\) from zero to one gives
+\[
+ kI_k(1)+(k+\tfrac12)I_{k+1}(1)=\sqrt2.
+\]
+Since
+\[
+ B_{k+1}=\frac{k}{k+1/2}B_k,
+\]
+division gives \eqref{new:centered-zero-recurrence}.  Also
+\[
+ I_k(1)>\frac1{\sqrt2}\int_0^1t^{k-1}\,\dd t
+        =\frac1{\sqrt2\,k}.
+\]
+Consequently \(a_k\) exceeds half the right side of
+\eqref{new:centered-zero-recurrence}, and hence \(a_k>a_{k+1}\).
+This argument establishes monotonicity over integer \(k\) directly;
+no probabilistic comparison for nonintegral beta parameters is needed.
+
+Starting with \(B_1=2\) and
+\(I_1(1)=2(\sqrt2-1)\), the two displayed recurrences give the exact
+values in \eqref{new:centered-zero-four}--\eqref{new:centered-zero-seven}.
+The bounds use the elementary comparisons
+\[
+ \sqrt2>\frac75,\qquad
+ \sqrt2>\frac{41}{29},\qquad
+ \sqrt2<\frac{17}{12}.
+\]
+Their squared comparisons are \(50>49\), \(1682>1681\), and \(288<289\).
+More explicitly, these substitutions give
+\[
+ a_4<\frac{17}{160},\qquad
+ a_6<\frac{1233}{14848}<\frac1{12},\qquad
+ a_7<\frac{1907}{24576}<\frac5{64};
+\]
+the last two comparisons are \(14796<14848\) and \(1907<1920\).
+
+To prove the lower bound, apply Jensen's inequality at gamma shape
+\(k+1/2\):
+\[
+ \frac{\Gamma(k+1)}{\Gamma(k+1/2)}
+ \le\sqrt{k+\tfrac12}.
+\]
+It follows that
+\[
+ B_k\le\frac{\sqrt\pi\sqrt{k+1/2}}{k}.
+\]
+Combining this with \(I_k(1)>1/(\sqrt2\,k)\) proves
+\eqref{new:centered-zero-lower}.  For \(k\le12\), the elementary bound
+\(\pi<16/5\) gives \(\pi(2k+1)<81\), proving \(a_k>1/18\).
+For \(k\le13\) it gives \(\pi(2k+1)<100\), proving \(a_k>1/20\).
+\end{proof}
+
+\section{Slope decay on the positive interval}
+\label{new:positive-slope-section}
+
+Use the following notation:
+\[
+ c=1-r^2,\qquad Q_r(y)=y^2-2ry+1,\qquad \mu=\mu_h(r).
+\]
+We use the Riccati identity~\eqref{eq:mean-riccati-uniform}, the
+logarithmic slope identity~\eqref{eq:rho-log-derivative-uniform}, and
+the mean bounds~\eqref{eq:mean-bound-uniform}--\eqref{eq:mean-basic-bounds}.
+
+\begin{lemma}
+\label{new:positive-decay-integral}
+Let \(k\ge4\) and \(1\le h\le k-2\).  Define
+\[
+ A_k=2-\frac1{2k}
+       -\frac{1+1/k}{k}\sqrt{\frac{3(k-1)}2},
+ \qquad
+ C_k=\frac{A_k}{1+1/k}
+     =\frac{4k-1}{2(k+1)}
+       -\frac1k\sqrt{\frac{3(k-1)}2}.
+\]
+Then
+\begin{equation}
+\label{new:positive-decay-log}
+ \log\rho_h(1/k)
+ \le\log\rho_h(0)-C_k\bigl(1-\sqrt{1-u}\bigr).
+\end{equation}
+In particular,
+\begin{equation}
+\label{new:positive-decay-constants}
+ C_k>\frac76\quad(k\ge6),\qquad
+ C_k>\frac32\quad(k\ge14).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The Riccati identity and \(\mu'>0\) show that
+\[
+ \mu<m_*(r):=
+ \frac{(h/k)r+\sqrt{1-u(1-r^2)}}{1+h/k}.
+\]
+Indeed, \(m_*(r)\) is the positive root of the quadratic on the
+right side of \eqref{eq:mean-riccati-uniform}.  For \(0<y<1\),
+\[
+ \frac{d}{dy}\frac{(1-y)^2}{Q_r(y)}
+ =-\frac{2(1-r)(1-y^2)}{Q_r(y)^2}<0.
+\]
+Substitution of \(m_*(r)\), followed by rationalization, therefore gives
+\begin{equation}
+\label{new:deficit-quotient-positive}
+ \begin{aligned}
+ \frac{(1-\mu)^2}{(1-r)Q_r(\mu)}
+ &\ge \frac{1-\sqrt{1-u(1-r^2)}}{1-r^2}\\[3pt]
+ &=\frac{u}{1+\sqrt{1-u(1-r^2)}}.
+ \end{aligned}
+\end{equation}
+
+Equation \eqref{eq:rho-log-derivative-uniform} and
+\(c\mu'\le(1+r)(1-\mu)\) give
+\[
+ -(\log\rho_h)'
+ \ge
+ \left(2k-\tfrac12-\frac{1+r}{\mu}\right)
+ \frac{(1-\mu)^2}{(1-r)Q_r(\mu)}.
+\]
+The coefficient in parentheses is positive: by the lower bound \(\mu_h\ge1/(k-1)\),
+\((2k-\tfrac12)\mu>(1+r)\).
+Thus \eqref{new:deficit-quotient-positive} can be substituted without
+reversing the inequality:
+\begin{equation}
+\label{new:positive-decay-pointwise}
+ -(\log\rho_h)'
+ \ge
+ \left(2k-\tfrac12-\frac{1+r}{\mu}\right)
+ \frac{u}{1+\sqrt{1-u(1-r^2)}}.
+\end{equation}
+
+To bound the mean, put \(\alpha=(k-h)/2\) and
+\(\beta=(k+h)/2=k-\alpha\).  The right-angle beta formula and the two
+gamma Jensen inequalities used above imply
+\[
+ \mu_h(0)=
+ \frac{\Gamma(\alpha+1/2)\Gamma(\beta)}
+      {\Gamma(\alpha)\Gamma(\beta+1/2)}
+ \ge
+ \frac{\alpha}{\sqrt{(\alpha+1/2)\beta}}.
+\]
+For fixed \(k\), the square of the last expression increases with
+\(\alpha\in[1,k)\).  This follows, for instance, by logarithmic
+differentiation:
+\[
+ \frac2\alpha-\frac1{\alpha+1/2}+\frac1{k-\alpha}>0.
+\]
+Since \(\alpha\ge1\) and \(\mu_h\) increases,
+\begin{equation}
+\label{new:positive-mean-global}
+ \mu_h(r)\ge\sqrt{\frac{2}{3(k-1)}}\qquad(0\le r\le1/k).
+\end{equation}
+The coefficient in parentheses in
+\eqref{new:positive-decay-pointwise} is consequently at least \(kA_k\).
+Also \(A_k>0\) for \(k\ge4\): the first term defining \(C_k\) is at
+least \(3/2\), while its second term is less than
+\(\sqrt{3/(2k)}\le\sqrt{3/8}<1\).
+
+Put \(s=\sqrt{1-u}\).  On \(0\le r\le1/k\),
+\[
+ \sqrt{1-u+ur^2}\le s+r,\qquad
+ 1+s+r\le(1+1/k)(1+s).
+\]
+Hence
+\[
+ -(\log\rho_h)'
+ \ge kC_k\frac{u}{1+s}
+ =kC_k(1-s).
+\]
+Integration over an interval of length \(1/k\) proves
+\eqref{new:positive-decay-log}.
+
+For \(k\ge6\), the first term defining \(C_k\) is at least \(23/14\).
+The function \(\sqrt{k-1}/k\) decreases for \(k\ge2\), so the second
+term is at most \(\sqrt{5/24}<11/24\).  Therefore
+\[
+ C_k>\frac{23}{14}-\frac{11}{24}
+      =\frac{199}{168}>\frac76.
+\]
+For \(k\ge14\), the first term is at least \(11/6\), whereas
+\[
+ \frac1k\sqrt{\frac{3(k-1)}2}
+ <\sqrt{\frac3{2k}}
+ \le\sqrt{\frac3{28}}<\frac13.
+\]
+This proves the second assertion of
+\eqref{new:positive-decay-constants}.
+\end{proof}
+
+\begin{lemma}
+\label{new:slope-six-fourteen}
+For the indicated ranges,
+\begin{align}
+ \rho_h(1/k)&\le1-\frac{11u}{20}
+ &&(k\ge6,\ 1\le h\le k-2), \label{new:slope-six}\\
+ \rho_h(1/k)&\le1-\frac{2u}{3}
+ &&(k\ge14,\ 1\le h\le k-2). \label{new:slope-fourteen}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For the first bound, define on \(0\le u<1\)
+\[
+ G(u)=\log(1-11u/20)-\frac{u}{32}
+             +\frac76\bigl(1-\sqrt{1-u}\bigr).
+\]
+Here \(G(0)=0\).  For \(z=\sqrt{1-u}\), multiplication of \(G'(u)\)
+by the positive quantity \(96z(9+11z^2)\) gives
+\[
+ 504-1083z+616z^2-33z^3
+ \ge504-1083z+583z^2>0.
+\]
+The last quadratic has positive leading coefficient and discriminant
+\[
+ 1083^2-4\cdot504\cdot583=-2439<0.
+\]
+Thus \(G(u)\ge0\).  Combining this with
+\eqref{new:recalled-right-angle-estimate},
+\eqref{new:positive-decay-log}, and \(C_k>7/6\) proves
+\eqref{new:slope-six}.
+
+For the second bound, use instead
+\[
+ G(u)=\log(1-2u/3)-\frac{u}{32}
+             +\frac32\bigl(1-\sqrt{1-u}\bigr).
+\]
+Multiplying \(G'(u)\) by \(32z(1+2z^2)>0\) gives
+\[
+ 24-65z+48z^2-2z^3
+ \ge24-65z+46z^2>0,
+\]
+whose final discriminant is \(65^2-4\cdot24\cdot46=-191\).
+The same argument, now with \(C_k>3/2\), proves
+\eqref{new:slope-fourteen}.
+\end{proof}
+
+\begin{proposition}
+\label{new:large-tangent-conditional}
+Let \(k\ge14\) and \(1\le h\le k-2\).  If
+\[
+ H-a<\frac{u}{6},
+\]
+then
+\[
+ 1-T_{h\mid0}>\frac{81u}{512}>\frac{u}{7}.
+\]
+\end{proposition}
+
+\begin{proof}
+Use \(\rho_h(0)\le1+u/16\),
+\eqref{new:slope-fourteen}, and
+\eqref{new:reference-fifteen-thirtyseconds} in
+\eqref{eq:new-tangent}.  Since \(a>0\),
+\[
+ 1-T_{h\mid0}
+ >
+ \left(\frac12-\frac{35}{48}f\right)u
+ >
+ \left(\frac12-\frac{35}{48}\frac{15}{32}\right)u
+ =\frac{81u}{512}.
+\]
+Finally \(7\cdot81>512\).
+\end{proof}
+
+\section{Moderate imbalance for every \texorpdfstring{$k\ge4$}{k at least 4}}
+\label{new:moderate-section}
+
+In this section assume in addition that \(h\le k/2\), so
+\(0<u\le1/4\).
+
+\subsection{A sharper initial slope and a Riccati lower comparison}
+
+\begin{lemma}
+\label{new:moderate-initial-slope}
+For \(k\ge4\) and \(1\le h\le k/2\),
+\[
+ \log\rho_h(0)\le\frac{16u}{693}<\frac{u}{40},
+ \qquad
+ \rho_h(0)\le1+\frac{16u}{689}<1+\frac{u}{40}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since \(k-\tfrac12\ge7k/8\) and
+\((k-\tfrac12)^2-h^2\ge33k^2/64\), the right side of
+\eqref{new:recalled-right-angle-estimate} is at most
+\[
+ \frac{64u}{693k}\le\frac{16u}{693}.
+\]
+Also \(16u/693\le4/693<1\).  Using \(e^t\le1/(1-t)\) for
+\(0\le t<1\), we obtain
+\[
+ \rho_h(0)
+ \le\frac1{1-16u/693}
+ \le1+\frac{16u}{689}.
+\]
+The two comparisons with \(u/40\) use \(640<693\) and \(640<689\).
+\end{proof}
+
+\begin{lemma}
+\label{new:moderate-riccati-lower}
+Put \(\kappa =k-\tfrac12\) and, for \(-1\le r\le0\), define
+\[
+ S(r)=\sqrt{\kappa ^2-h^2(1-r^2)},\qquad
+ m(r)=\frac{hr+S(r)}{\kappa +h}.
+\]
+Then
+\begin{equation}
+\label{new:moderate-mean-lower}
+ \mu_h(r)\ge m(r)\qquad(-1<r\le0),
+\end{equation}
+and
+\begin{equation}
+\label{new:moderate-normalized-deficit}
+ \frac{(1-\mu_h(r))^2}{(1-r)^2\mu_h(r)}
+ \le\frac{h^2}{(k-\tfrac12)^2-h^2}
+ \qquad(-1<r\le0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We have \(\kappa >h\), so \(S(r)>0\).  The positive root \(m(r)\) satisfies
+\[
+ \kappa (1-m^2)-h(1-2rm+m^2)=0.
+\]
+It lies in \((0,1)\): the corresponding quadratic
+\((\kappa +h)y^2-2hry-(\kappa -h)\) is negative at zero and positive at one.
+Differentiating this identity gives \(m'=hm/S\), and elementary
+simplification yields
+\begin{equation}
+\label{new:moderate-barrier-derivative}
+ \frac{(1-r^2)m'}{1-m^2}
+ =\frac12\left(1+\frac{\kappa r}{S(r)}\right)\le\frac12.
+\end{equation}
+Thus \(m\) is a lower comparison function for
+\eqref{eq:mean-riccati-uniform}, since \(k-\kappa =1/2\).
+
+We make the comparison precise without treating the singular endpoint
+\(r=-1\) as an ordinary initial point of the differential equation.
+The continuous endpoint values are
+\[
+ \mu_h(-1)=\frac{k-h}{k+h}>
+ \frac{\kappa -h}{\kappa +h}=m(-1).
+\]
+Continuity therefore gives \(\mu_h(-1+\varepsilon)>m(-1+\varepsilon)\)
+for every sufficiently small positive \(\varepsilon\).
+Fix such an \(\varepsilon\).  If \(\mu_h-m\) had a first zero at
+\(r_*\in(-1+\varepsilon,0)\), its derivative there would be
+nonpositive.  At that zero, however,
+\eqref{eq:mean-riccati-uniform} and
+\eqref{new:moderate-barrier-derivative} give
+\[
+ (1-r_*^2)(\mu_h'-m')
+ =
+ \frac{1-m^2}{2}
+ -(1-r_*^2)m'
+ =
+ -\frac{1-m^2}{2}\frac{\kappa r_*}{S(r_*)}>0.
+\]
+This contradiction excludes a first zero before zero.  Continuity
+allows equality at \(r=0\), proving
+\eqref{new:moderate-mean-lower}.  Taking \(\varepsilon\) sufficiently
+small proves the claim throughout the interval \((-1,0]\).
+
+The function \(y\mapsto(1-y)^2/y\) decreases on \((0,1]\).  Hence
+\eqref{new:moderate-mean-lower} bounds the left side of
+\eqref{new:moderate-normalized-deficit} by the corresponding expression
+at \(m\).  Direct substitution gives
+\[
+ \frac{(1-m)^2}{(1-r)^2m}
+ =
+ \frac{2h^2}{\kappa ^2-h^2(1-r)+\kappa S(r)}.
+\]
+The denominator is increasing on \([-1,0]\), because its derivative is
+\[
+ h^2\left(1+\frac{\kappa r}{S(r)}\right)\ge0.
+\]
+Indeed \(S(r)^2-\kappa ^2r^2=(\kappa ^2-h^2)(1-r^2)\ge0\).
+At \(r=-1\), the denominator equals \(2(\kappa ^2-h^2)\).
+This proves \eqref{new:moderate-normalized-deficit}.
+\end{proof}
+
+\subsection{The initial integral gap}
+
+\begin{lemma}
+\label{new:moderate-initial-gap}
+For \(k\ge4\), \(1\le h\le k/2\), and \(a=F_0(0)\),
+\begin{equation}
+\label{new:moderate-initial-gap-bound}
+ H-a\le\frac{3277}{2280}\,a\,u<\frac{u}{6}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Discarding the nonnegative square in
+\eqref{eq:rho-log-derivative-uniform}, and using
+\(Q_r(\mu)\ge2(1-r)\mu\), gives on \(-1<r\le0\)
+\[
+ 0\le-(\log\rho_h)'(r)
+ \le
+ \frac{(2k-\tfrac12)(1-\mu)^2}{(1-r)Q_r(\mu)}
+ \le
+ \lambda:=
+ \frac{(2k-\tfrac12)h^2}
+      {2((k-\tfrac12)^2-h^2)}.
+\]
+The final inequality is
+\eqref{new:moderate-normalized-deficit}.
+Consequently
+\begin{equation}
+\label{new:moderate-negative-rho}
+ \rho_h(-v)\le\rho_h(0)e^{\lambda v}\qquad(0\le v<1).
+\end{equation}
+
+Let \(U\) have probability density \(F_0'(-v)/a\) on \((0,1)\).
+This is a probability density because \(F_0(-1)=0\).
+The centered derivative formula gives
+\[
+ -\frac{d}{dv}\log F_0'(-v)
+ =\frac{2k-\tfrac12-\tfrac32v}{1-v^2}
+ \ge 2k-1=:\ell_k.
+\]
+The last inequality is equivalent to
+\[
+ \frac12-\frac32v+(2k-1)v^2\ge0.
+\]
+Its discriminant is \(17/4-4k<0\), and its leading coefficient is
+positive.
+
+Here is the resulting exponential-moment estimate in full.
+Write \(g(v)=F_0'(-v)/a\) and
+\(\mathcal S(v)=\int_v^1g(t)\,\dd t\).
+The logarithmic derivative bound implies
+\[
+ g(t)\le g(v)e^{-\ell_k(t-v)}\qquad(v\le t<1).
+\]
+Therefore \(\mathcal S(v)\le g(v)/\ell_k\), so
+\(\mathcal S'=-g\le-\ell_k\mathcal S\).
+Since \(\mathcal S(0)=1\), it follows that
+\(\mathcal S(v)\le e^{-\ell_kv}\).
+For \(0\le\lambda<\ell_k\), integration by parts now gives
+\[
+ \mathbb E e^{\lambda U}
+ =1+\lambda\int_0^1e^{\lambda v}\mathcal S(v)\,\dd v
+ \le1+\lambda\int_0^\infty
+                 e^{-(\ell_k-\lambda)v}\,\dd v
+ =\frac{\ell_k}{\ell_k-\lambda}.
+\]
+
+The required strict upper bound on \(\lambda\) follows uniformly:
+\[
+ \frac{\lambda}{\ell_k}
+ =
+ \frac{2k-\tfrac12}{2(2k-1)}
+ \frac{u}{(1-1/(2k))^2-u}
+ \le
+ \frac{15}{28}\frac{u}{33/64}
+ =\frac{80u}{77}\le\frac{20}{77}<1.
+\]
+Since \(F_h(-1)=0\) and \(F_h'=\rho_hF_0'\),
+\eqref{new:moderate-negative-rho} and
+Lemma~\ref{new:moderate-initial-slope} yield
+\[
+ \frac{H}{a}
+ =\mathbb E\rho_h(-U)
+ \le
+ \frac{1+u/40}{1-80u/77}.
+\]
+Subtracting one and using \(u\le1/4\) gives
+\[
+ \frac{H-a}{a}
+ \le
+ \frac{(1/40+80/77)u}{1-80u/77}
+ \le\frac{3277u}{2280}.
+\]
+Finally \(a\le a_4<17/160\), by
+Lemma~\ref{new:centered-zero-bounds}.  Hence
+\[
+ H-a<
+ \frac{55709}{364800}u<\frac{u}{6},
+\]
+where \(55709<60800\).
+\end{proof}
+
+\subsection{A positive tangent margin from \texorpdfstring{$k=4$}{k=4}}
+
+\begin{lemma}
+\label{new:moderate-slope-four}
+For \(k\ge4\) and \(1\le h\le k/2\),
+\[
+ \rho_h(1/k)\le1-\frac{4u}{7}.
+\]
+\end{lemma}
+
+\begin{proof}
+The gamma lower bound for the mean in the proof of
+Lemma~\ref{new:positive-decay-integral} improves in this range.
+Indeed \(\alpha=(k-h)/2\ge k/4\). For every \(r\in[0,1/k]\), this gives
+\[
+ \mu_h(r)^2\ge\frac{k}{3(k+2)}\ge\frac29.
+\]
+The coefficient in parentheses in
+\eqref{new:positive-decay-pointwise}, divided by \(k\), is thus at least
+\[
+ \frac{15}{8}-\frac{15}{16\sqrt2}>
+ \frac{155}{128}.
+\]
+The last inequality uses \(\sqrt2>24/17\), whose squared comparison
+is \(578>576\).
+
+On the same interval, \(1-r^2\ge15/16\).  Integrating
+\eqref{new:positive-decay-pointwise}, and using
+Lemma~\ref{new:moderate-initial-slope}, therefore gives
+\begin{equation}
+\label{new:moderate-log-decay-four}
+ \log\rho_h(1/k)
+ \le
+ \frac{u}{40}
+ -\frac{155}{128}\,
+       \frac{u}{1+\sqrt{1-15u/16}}.
+\end{equation}
+To compare this with a linear bound for \(\rho_h\), define
+\[
+ G(u)=\log(1-4u/7)-\frac{u}{40}
+     +\frac{155/128}{15/16}
+          \bigl(1-\sqrt{1-15u/16}\bigr).
+\]
+Then \(G(0)=0\).  Put \(z=\sqrt{1-15u/16}\); the condition
+\(0\le u\le1/4\) gives \(7/8\le z\le1\).
+Multiplication of \(G'(u)\) by
+\(1280z(41+64z^2)>0\) gives
+\[
+ P(z)=31775-78112z+49600z^2-2048z^3.
+\]
+This polynomial is positive throughout the required interval:
+\[
+ \begin{aligned}
+ P(7/8)&=30,\\
+ P'(z)&=-78112+99200z-6144z^2\\
+ &\ge -78112+99200\cdot(7/8)-6144\\
+ &=2544>0.
+ \end{aligned}
+\]
+Thus \(G'(u)>0\), so \(G(u)\ge0\).
+Combining this with
+\eqref{new:moderate-log-decay-four}, and exponentiating, proves the claim.
+\end{proof}
+
+\begin{proposition}
+\label{new:moderate-tangent-four}
+For \(k\ge4\) and \(1\le h\le k/2\),
+\[
+ 1-T_{h\mid0}>
+ \frac{3109}{2553600}\,\frac{h^2}{k^2}>0.
+\]
+\end{proposition}
+
+\begin{proof}
+Use \(a<17/160\), \(f<7/10\),
+Lemmas~\ref{new:moderate-initial-slope},
+\ref{new:moderate-initial-gap}, and
+\ref{new:moderate-slope-four} in
+\eqref{eq:new-tangent}.  Since \(f-a<f\),
+\[
+ \begin{split}
+ 1-T_{h\mid0}
+ &>
+ \left[
+ \frac47\frac3{10}
+ -\frac1{40}\frac7{10}
+ -\frac{3277}{2280}\frac{17}{160}
+ \right]u\\
+ &=
+ \left[\frac6{35}-\frac7{400}-\frac{55709}{364800}\right]u
+ =\frac{3109u}{2553600}>0.
+ \end{split}
+\]
+\end{proof}
+
+\subsection{A stronger margin from \texorpdfstring{$k=7$}{k=7}}
+
+\begin{lemma}
+\label{new:moderate-slope-seven}
+For \(k\ge7\) and \(1\le h\le k/2\),
+\[
+ \rho_h(1/k)\le1-\frac{11u}{18}.
+\]
+\end{lemma}
+
+\begin{proof}
+In the notation of Lemma~\ref{new:positive-decay-integral},
+\[
+ A_k
+ \ge2-\frac1{14}-\frac87\frac37
+ =\frac{141}{98}.
+\]
+Here \(\sqrt{3(k-1)/2}/k\le3/7\) for \(k\ge7\).
+The denominator in \eqref{new:positive-decay-pointwise} is at most
+two.  Integration over \(0\le r\le1/k\), followed by
+Lemma~\ref{new:moderate-initial-slope}, gives
+\[
+ \log\rho_h(1/k)
+ \le-\left(\frac{141}{196}-\frac1{40}\right)u
+ \le-\frac{2u}{3},
+\]
+since
+\[
+ \frac{141}{196}-\frac1{40}-\frac23=\frac{163}{5880}>0.
+\]
+The elementary inequality \(e^{-t}\le1-t+t^2/2\), for \(t\ge0\),
+and \(u\le1/4\) now imply
+\[
+ \rho_h(1/k)\le1-\frac{2u}{3}+\frac{2u^2}{9}
+             \le1-\frac{11u}{18}.
+\]
+\end{proof}
+
+\begin{proposition}
+\label{new:moderate-tangent-seven}
+For \(k\ge7\) and \(1\le h\le k/2\),
+\[
+ 1-T_{h\mid0}>
+ \frac{108683}{729600}\,\frac{h^2}{k^2}
+ >
+ \frac{h^2}{7k^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Now \(a\le a_7<5/64\) and \(f<11/20\).
+Use these bounds, \eqref{new:moderate-initial-gap-bound},
+Lemma~\ref{new:moderate-initial-slope}, and
+Lemma~\ref{new:moderate-slope-seven} in
+\eqref{eq:new-tangent}.  The result is
+\[
+ \begin{split}
+ 1-T_{h\mid0}
+ &>
+ \left[
+ \frac{11}{18}\frac9{20}
+ -\frac{11}{800}
+ -\frac{3277}{2280}\frac5{64}
+ \right]u\\
+ &=\frac{108683u}{729600}.
+ \end{split}
+\]
+The final comparison follows from
+\(7\cdot108683-729600=31181>0\).
+\end{proof}
+
+\section{A uniform initial-gap estimate}
+\label{gapnew:section}
+
+We now prove the right-angle comparison for $k\ge14$. Throughout
+this section, $k\ge4$, $1\le h\le k-2$, and $h\equiv k\pmod2$.
+Write $x=h/k$, so $u=x^2$, and retain the notation $a,H,f$ above.
+
+\subsection{Bounds for the centered right-angle value}
+
+Retain the centered values $a_m=I_m(1)/(2B_m)$ from
+Lemma~\ref{new:centered-zero-bounds}; equivalently, $a_m=F_{m,0}(0)$
+when the first index explicitly denotes the parameter $m$.
+For integers $m\ge2$, put
+\[
+ C_m=\frac{1+m/\sqrt2}{m+1}.
+\]
+
+\begin{lemma}[Centered right-angle bounds]
+\label{gapnew:centered-zero}
+For every integer $m\ge2$,
+\[
+ a_m\le\frac{C_m}{2\sqrt{\pi m}}
+ <\frac1{\sqrt{18m}},\qquad
+ a_m<\frac1{2\sqrt{3m}}.
+\]
+If $m\ge6$, then
+\[
+ a_m<\frac3{8\sqrt{\pi m}}.
+\]
+For every integer $m\ge4$,
+\[
+ a_m>\frac1{2\sqrt{\pi(2m+1)}}
+ >\frac3{16\sqrt m}.
+\]
+\end{lemma}
+
+\begin{proof}
+The function $t\mapsto(1+t)^{-1/2}$ is convex on $[0,1]$ and hence
+lies below the chord joining its endpoint values. Integrating that
+chord against $t^{m-1}/2$ gives
+\[
+ \frac12\int_0^1\frac{t^{m-1}}{\sqrt{1+t}}\dd t
+ \le \frac1{2m}
+ \left(1-\frac{m}{m+1}\left(1-\frac1{\sqrt2}\right)\right)
+ =\frac{C_m}{2m}.
+\]
+The gamma Jensen bound $\B(1/2,m)\ge\sqrt{\pi/m}$ proves the first
+upper bound. The identity
+\[
+ C_m=\frac1{\sqrt2}+
+ \frac{1-1/\sqrt2}{m+1}
+\]
+shows that $C_m$ decreases with $m$. For $m\ge2$,
+\[
+ C_m\le\frac{1+\sqrt2}{3},\qquad
+ C_m^2\le\frac{3+2\sqrt2}{9}<\frac23.
+\]
+Together with $\pi>3$, this yields $a_m<1/\sqrt{18m}$.
+The weaker bound $a_m<1/(2\sqrt{3m})$ follows directly from $C_m<1$.
+For $m\ge6$, use
+\[
+ C_m\le C_6=\frac{1+3\sqrt2}{7}<\frac34,
+\]
+where the last inequality follows from $\sqrt2<17/12$.
+
+The first lower bound is \eqref{new:centered-zero-lower}.
+For $m\ge4$, the elementary bound $\pi<22/7$ implies
+\[
+ 36\pi(2m+1)<\frac{792}{7}(2m+1)<256m;
+\]
+the second inequality is equivalent to $208m>792$.
+Squaring the positive sides proves the final lower bound.
+\end{proof}
+
+For the physical split
+\[
+ p=\frac{k-h}{2},\qquad q=\frac{k+h}{2},\qquad m=2p=k-h,
+\]
+Lemma~\ref{new:beta-contraction} gives
+\begin{equation}\label{gapnew:contraction}
+ H=T(p,q)\le T(p,p)=a_m.
+\end{equation}
+In particular, when $k\ge14$, Lemma~\ref{gapnew:centered-zero} gives
+\begin{align}
+ H-a
+ &<\frac1{\sqrt k}
+ \left(\frac1{\sqrt{18(1-x)}}-\frac3{16}\right),
+ \label{gapnew:large-bound}\\
+ H-a&<\frac18-\frac3{16\sqrt k}.
+ \label{gapnew:uniform-bound}
+\end{align}
+The second inequality also uses $H<1/8$ from
+Lemma~\ref{new:physical-right-angle}.
+
+\subsection{The initial gap in all imbalance ranges}
+
+\begin{lemma}[Uniform initial gap]
+\label{gapnew:initial}
+For every integer $k\ge14$ and every physical imbalance
+$1\le h\le k-2$,
+\[
+ F_h(0)-F_0(0)<\frac16\left(\frac hk\right)^2.
+\]
+\end{lemma}
+
+\begin{proof}
+We divide the proof according to $x=h/k$. All estimates are uniform
+within the indicated intervals.
+
+\medskip
+\noindent\textit{Case 1: $0<x\le1/2$.}
+Lemma~\ref{new:moderate-initial-gap} gives directly
+\[
+ H-a\le\frac{3277}{2280}\,a\,u<\frac{u}{6}.
+\]
+
+\medskip
+\noindent\textit{Case 2: $1/2\le x\le3/4$.}
+Convexity now gives the chord estimate
+\[
+ \frac1{\sqrt{1-x}}
+ \le(8-4\sqrt2)x+3\sqrt2-4.
+\]
+Set
+\[
+ P(x)=\frac{\sqrt{14}}6x^2
+ -\frac{4(\sqrt2-1)}3x-\frac{13}{16}+\frac{2\sqrt2}{3}.
+\]
+Then
+\[
+ P(1/2)=\frac{2\sqrt{14}-7}{48}>0,
+ \qquad
+ P'(x)\ge\frac{\sqrt{14}}6-\frac{4(\sqrt2-1)}3>0.
+\]
+For the last sign, use
+$\sqrt{14}/2>7/4>12/7>4(\sqrt2-1)$, which follows from
+$\sqrt{14}>7/2$ and $\sqrt2<10/7$.
+It follows that
+\[
+ \frac1{\sqrt{18(1-x)}}-\frac3{16}
+ <\frac{\sqrt{14}}6x^2.
+\]
+Apply \eqref{gapnew:large-bound} and $k\ge14$.
+
+\medskip
+\noindent\textit{Case 3: $3/4\le x\le\sqrt3/2$.}
+If $k\le36$, inequality~\eqref{gapnew:uniform-bound} gives
+\[
+ H-a<\frac18-\frac1{32}=\frac3{32}\le\frac{x^2}{6}.
+\]
+If $k\ge36$, then $\sqrt3/2<7/8$ implies
+$m=k(1-x)>k/8$. The contraction bound gives
+\[
+ H-a<\frac1{\sqrt k}\left(\frac23-\frac3{16}\right)
+ =\frac{23}{48\sqrt k}\le\frac{23}{288}
+ <\frac3{32}\le\frac{x^2}{6}.
+\]
+
+\medskip
+\noindent\textit{Case 4: $\sqrt3/2\le x<1$.}
+The physical right-angle bound gives
+$H<1/8\le x^2/6$. Subtracting $a>0$ proves the claim.
+The four ranges cover all $0<x<1$.
+\end{proof}
+
+\subsection{The centered tangent margin for \texorpdfstring{$k\ge14$}{k at least 14}}
+
+\begin{proposition}\label{gapnew:centered-tangent}
+For every integer $k\ge14$ and every physical imbalance
+$1\le h\le k-2$,
+\[
+ T_{h\mid0}
+ <1-\frac{81}{512}\left(\frac hk\right)^2
+ <1-\frac17\left(\frac hk\right)^2.
+\]
+\end{proposition}
+
+\begin{proof}
+Lemma~\ref{gapnew:initial} supplies $H-a<u/6$.
+Proposition~\ref{new:large-tangent-conditional} now gives both
+inequalities.
+\end{proof}
+
+\section{Completion for even \texorpdfstring{$k$}{k}}
+\label{sec:new-even-completion}
+
+\begin{theorem}[Even balanced comparison]\label{new:all-even}
+For every even integer $k\ge4$ and every even $2\le h\le k-2$,
+\[
+ T_{h\mid0}<1,\qquad F_h(r_{0,k})<1.
+\]
+\end{theorem}
+\begin{proof}
+For even $k\ge4$, the physical balanced reference is $F_0$ and every
+unbalanced physical $h$ is even with $2\le h\le k-2$.
+Proposition~\ref{new:moderate-tangent-four} proves $T_{h\mid0}<1$ whenever
+$h\le k/2$, for every such $k$. Proposition~\ref{gapnew:centered-tangent} gives
+the stronger inequality
+\[
+ 1-T_{h\mid0}>\frac{81}{512}\frac{h^2}{k^2}>0
+\]
+for every $k\ge14$ and every unbalanced physical $h$.
+
+It remains to consider the parameter range
+\[
+ 6\le k\le12,\quad k\text{ even},\quad h>k/2.
+\]
+Parity gives $h/k\ge3/5$. Indeed, when $k\equiv0\pmod4$ one has
+$h\ge k/2+2$, while when $k\equiv2\pmod4$ one has $h\ge k/2+1$
+and $k\le10$. Thus $u=h^2/k^2\ge9/25$ throughout this range.
+
+Lemma~\ref{new:physical-right-angle},
+Lemma~\ref{new:centered-zero-bounds},
+\eqref{new:reference-seven-twelfths}, Lemma~\ref{lem:rho-zero}, and
+\eqref{new:slope-six} give
+\[
+ H<\frac18,\quad a>\frac1{18},\quad f<\frac7{12},\quad
+ \rho_h(0)\le1+\frac{u}{16},\quad
+ \rho_h(\tau)\le1-\frac{11u}{20}.
+\]
+Substituting these bounds in \eqref{eq:new-tangent} yields
+\begin{align*}
+ T_{h\mid0}
+ &<1+\left(\frac18-\frac1{18}\right)
+ -\left\{\frac{11}{20}\left(1-\frac7{12}\right)
+       -\frac1{16}\left(\frac7{12}-\frac1{18}\right)\right\}u\\
+ &=1+\frac5{72}-\frac{113}{576}u
+ \le1-\frac{17}{14400}<1.
+\end{align*}
+This treats the whole parameter range by the same inequalities.
+The case $k=4$ was already covered by the moderate-imbalance argument.
+Finally, \eqref{eq:tangent-uniform} at the centered critical root gives
+\[
+ F_h(r_{0,k})\le T_{h\mid0}<1.
+\]
+There is no unbalanced split for $k=2$.
+\end{proof}
+
+\section{Completion for odd \texorpdfstring{$k$}{k}}
+\label{oddnew:section}
+
+For odd $k$, the physical balanced reference is $F_1$. Throughout this
+section, $k\ge5$ is odd and $3\le h\le k-2$ is odd. We compare the two
+tangents $T_{h\mid0}$ and $T_{h\mid1}$ defined in
+\eqref{new:tangent-definition}, retaining $\tau=1/k$ and $u=h^2/k^2$.
+
+\subsection{Placement and slope of the physical reference}
+
+\begin{lemma}[The comparison point is before the balanced root]
+\label{oddnew:safe-point}
+For every odd integer $k\ge5$,
+\[
+ 0<F_1(1/k)<\frac{139}{160}<1.
+\]
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{new:physical-right-angle} gives $F_1(0)<1/8$.
+Lemma~\ref{lem:rho-zero} gives $\rho_1(0)\le1+1/(16k^2)\le17/16$, and
+\eqref{new:reference-seven-tenths} gives $F_0(1/k)<7/10$.
+Apply the centered tangent inequality at the starting parameter zero:
+\begin{align*}
+ F_1(1/k)
+ &\le F_1(0)+\rho_1(0)\bigl(F_0(1/k)-F_0(0)\bigr)\\
+ &<\frac18+\frac{17}{16}\frac7{10}
+ =\frac{139}{160}.
+\end{align*}
+Positivity follows from the defining integrals.
+\end{proof}
+
+\begin{lemma}[A sharper physical-reference slope bound]
+\label{oddnew:reference-slope}
+For every integer $k\ge5$,
+\[
+ \rho_1(1/k)\ge1-\frac{109}{96k^2}>0.
+\]
+\end{lemma}
+
+\begin{proof}
+Define the auxiliary parameter by $e=1/k$. Then $0<e\le1/5$.
+The explicit $h=1$ moment formula gives
+\[
+ \mu_1(e)=\frac1{1+e},\qquad
+ A_1(e)=\frac1{1-e^2},\qquad
+ \rho_1(e)=(1-e^2)\sqrt{1+e}
+ \left(\frac{1-e^2}{1-e^2/2}\right)^{1/e-1/2}.
+\]
+Use $\log(1-y)\ge-y/(1-y)$ and
+$\log(1+e)\ge e-e^2/2$. In particular,
+\[
+ \log\frac{1-e^2}{1-e^2/2}
+ =\log\left(1-\frac{e^2}{2-e^2}\right)
+ \ge-\frac{e^2}{2(1-e^2)}.
+\]
+It follows that
+\begin{align*}
+ \log\rho_1(e)
+ &\ge-\frac{e^2}{1-e^2}+\frac e2-\frac{e^2}{4}
+   -\left(\frac1e-\frac12\right)\frac{e^2}{2(1-e^2)}\\
+ &=-e^2\frac{1+e/2-e^2/4}{1-e^2}.
+\end{align*}
+The identity
+\[
+ 109(1-e^2)-96(1+e/2-e^2/4)
+ =13-48e-85e^2=(1-5e)(13+17e)\ge0
+\]
+therefore gives $\log\rho_1(e)\ge-109e^2/96$.
+Finally $\exp(-t)\ge1-t$ for $t\ge0$, and
+$1-109/(96k^2)\ge2291/2400>0$.
+\end{proof}
+
+\subsection{Transfer of a centered tangent margin}
+
+Because $\rho_1$ decreases and $F_0,F_1$ both tend to zero at $r=-1$,
+integration of $F_1'=\rho_1F_0'$ gives
+\begin{equation}\label{oddnew:reference-comparison}
+ F_1(r)\ge\rho_1(r)F_0(r)\qquad(-1<r<1).
+\end{equation}
+Consequently
+\begin{equation}\label{oddnew:transfer-identity}
+ T_{h\mid1}
+ \le T_{h\mid0}
+ +\rho_h(\tau)\left(\frac1{\rho_1(\tau)}-1\right).
+\end{equation}
+The initial-slope bound and the decrease of $\rho_h$ imply
+\[
+ 0<\rho_h(\tau)\le\rho_h(0)\le1+\frac{u}{16}\le\frac{17}{16}.
+\]
+Lemma~\ref{oddnew:reference-slope} thus bounds the correction in
+\eqref{oddnew:transfer-identity} by
+\begin{equation}\label{oddnew:general-correction}
+ \frac{1853}{16(96k^2-109)}.
+\end{equation}
+If the stronger bound $\rho_h(\tau)\le1$ is available, the correction
+is at most
+\begin{equation}\label{oddnew:small-correction}
+ c_k:=\frac{109}{96k^2-109}.
+\end{equation}
+Both bounds remain valid if the correction itself is negative: first
+bound $1/\rho_1(\tau)-1$ by the positive number
+$109/(96k^2-109)$, and only then use the positive upper bound on
+$\rho_h(\tau)$.
+
+\begin{lemma}[A sufficient centered deficit]
+\label{oddnew:seventh-transfer}
+For the stated odd $k,h$, if
+\[
+ T_{h\mid0}\le1-\frac{h^2}{7k^2},
+\]
+then $T_{h\mid1}<1$.
+\end{lemma}
+
+\begin{proof}
+Use \eqref{oddnew:general-correction} and $h\ge3$. The difference
+between the available deficit and the correction is at least
+\[
+ \frac9{7k^2}-\frac{1853}{16(96k^2-109)}
+ =\frac{853k^2-15696}{112k^2(96k^2-109)}>0,
+\]
+since $k\ge5$ and $853\cdot25>15696$.
+\end{proof}
+
+We recall how a strict tangent inequality gives the desired critical
+comparison. Lemma~\ref{lem:odd-relative-rho} shows that
+$\rho_h/\rho_1$ decreases on $(-1,1/3]$, and
+Lemma~\ref{new:odd-root-localization} gives $r_{1,k}<1/3$.
+Lemma~\ref{oddnew:safe-point} places $\tau$ strictly before that root.
+Hence
+\begin{equation}\label{oddnew:tangent-at-root}
+ F_h(r_{1,k})\le T_{h\mid1}.
+\end{equation}
+It therefore suffices in every case to prove $T_{h\mid1}<1$.
+
+\subsection{The remaining small odd values of \texorpdfstring{$k$}{k} by endpoint classes}
+
+\begin{proposition}\label{oddnew:small-large-imbalance}
+Suppose that $7\le k\le13$ is odd and that the physical imbalance
+$h$ satisfies $h>k/2$. Then $T_{h\mid1}<1$.
+\end{proposition}
+
+\begin{proof}
+Write $a=F_0(0)$ and $f=F_0(\tau)$. The preceding global estimates give
+\[
+ f<\frac{11}{20},\qquad
+ \rho_h(\tau)\le1-\frac{11u}{20},\qquad
+ \rho_h(0)\le1+\frac{u}{16}.
+\]
+In particular $\rho_h(\tau)\le1$, so the correction
+\eqref{oddnew:small-correction} applies, and $c_k\le c_7=109/4595$.
+By Lemma~\ref{gapnew:centered-zero},
+\[
+ a>\frac3{16\sqrt k}>\frac1{20}
+ \qquad(7\le k\le13),
+\]
+where $\sqrt{13}<15/4$ gives the final inequality. At $k=9$, the same
+bound gives $a>1/16$.
+
+Let $H_*$ be a strict upper bound for $F_h(0)$. Substitution into the
+tangent assembly~\eqref{eq:new-tangent} gives
+\begin{equation}\label{oddnew:class-deficit}
+ 1-T_{h\mid0}
+ >\frac{173}{800}u-\left(H_*-\frac1{20}\right).
+\end{equation}
+Indeed,
+\[
+ \frac{11}{20}\left(1-\frac{11}{20}\right)
+ -\frac1{16}\left(\frac{11}{20}-\frac1{20}\right)
+ =\frac{173}{800}.
+\]
+When $a>1/16$, the improved form is
+\begin{equation}\label{oddnew:nine-deficit}
+ 1-T_{h\mid0}
+ >\frac{1389}{6400}u-\left(H_*-\frac1{16}\right).
+\end{equation}
+
+Put $p=(k-h)/2$. The condition $h>k/2$ gives
+$1\le p<k/4\le13/4$, so there are exactly three endpoint classes.
+
+\medskip
+\noindent\textit{The class $p=1$.}
+Here $h=k-2$ and $u\ge25/49$. The physical right-angle bound permits
+$H_*=1/8$, so \eqref{oddnew:class-deficit} yields
+\[
+ 1-T_{h\mid0}
+ >\frac{173}{800}\frac{25}{49}-\frac3{40}
+ =\frac{277}{7840}>\frac{109}{4595}.
+\]
+The last difference is $83651/7204960>0$.
+
+\medskip
+\noindent\textit{The class $p=2$.}
+Beta contraction and the balanced integral at parameter four give
+\[
+ F_h(0)\le T(2,2)=\frac12-\frac{9\sqrt2}{32}<\frac{17}{160},
+\]
+using $\sqrt2>7/5$. The condition $h=k-4>k/2$ forces $k>8$.
+If $k=9$, use $u=25/81$ and \eqref{oddnew:nine-deficit}:
+\[
+ 1-T_{h\mid0}
+ >\frac{1389}{6400}\frac{25}{81}
+   -\left(\frac{17}{160}-\frac1{16}\right)
+ =\frac{803}{34560}>c_9=\frac{109}{7667}.
+\]
+The last difference is $2389561/264971520>0$.
+If $k\ge11$, then $u\ge49/121$, and
+\eqref{oddnew:class-deficit} gives
+\[
+ 1-T_{h\mid0}
+ >\frac{173}{800}\frac{49}{121}
+   -\left(\frac{17}{160}-\frac1{20}\right)
+ =\frac{379}{12100}>\frac{109}{4595}.
+\]
+Here the last difference is $84521/11119900>0$.
+
+\medskip
+\noindent\textit{The class $p=3$.}
+Now $h=k-6>k/2$ forces $k>12$, and hence $u\ge49/169$.
+Contraction gives $F_h(0)\le T(3,3)=a_6$.
+Lemma~\ref{gapnew:centered-zero} and $\pi>25/8$ give
+\[
+ a_6<\frac3{8\sqrt{6\pi}}
+ <\frac3{20\sqrt3}<\frac7{80}.
+\]
+The final comparison is equivalent to $144<147$ after squaring
+positive sides. Therefore \eqref{oddnew:class-deficit} yields
+\[
+ 1-T_{h\mid0}
+ >\frac{173}{800}\frac{49}{169}-\frac3{80}
+ =\frac{3407}{135200}>\frac{109}{4595}.
+\]
+The last difference is $183673/124248800>0$.
+
+Each endpoint class supplies a centered deficit strictly greater than
+the correction $c_k$. Equation~\eqref{oddnew:transfer-identity}
+therefore proves $T_{h\mid1}<1$ throughout the stated range.
+\end{proof}
+
+\subsection{An elementary base estimate for the first odd case}
+
+\begin{lemma}\label{oddnew:five}
+At $k=5$, the only unbalanced physical split has $h=3$, and
+$T_{3\mid1}<1$.
+\end{lemma}
+
+\begin{proof}
+Set $\tau=1/5$. The degree-three moment recurrence gives
+\[
+ D_1=\frac{24}{5},\qquad D_2=\frac{528}{25},\qquad
+ D_3=\frac{1992}{25}.
+\]
+Thus
+\[
+ \mu_3=\frac{44}{83}<\frac{17}{32},\qquad
+ A_3=\frac{875}{332}>\frac{21}{8},\qquad
+ Q_\tau(\mu_3)=\frac{36821}{34445}>\frac{16}{15}.
+\]
+Since $B_5=\B(1/2,5)=256/315$, the exact outer normalization is
+\[
+ N_3=\frac{A_3B_5}{16(6/5)^5}
+ =\frac{78125}{1452168}>\frac4{75}.
+\]
+For every real $y$,
+\[
+ Q_\tau(y)=\left(y-\frac15\right)^2+\frac{24}{25}
+ \ge\frac{24}{25}.
+\]
+The positive inner integral therefore satisfies
+\begin{align*}
+ F_3(\tau)
+ &=\frac1{N_3}\int_0^{\mu_3}
+       (\mu_3-y)yQ_\tau(y)^{-11/2}\dd y\\
+ &\le\frac{\mu_3^3}{6N_3}\left(\frac{25}{24}\right)^{11/2}\\
+ &<\frac16\left(\frac{17}{32}\right)^3
+       \frac{75}{4}\frac{32}{25}
+ =\frac{4913}{8192}<\frac35.
+\end{align*}
+Here
+\[
+ \left(\frac{25}{24}\right)^6<\frac{32}{25}
+\]
+follows from $25^7<32\cdot24^6$, and the final margin is
+$3/5-4913/8192=11/40960>0$.
+
+The exact slope formula, together with the same moment bounds, gives
+\begin{align*}
+ \rho_3(\tau)
+ &=\frac{\mu_3^2}{A_3}
+    \left(\frac{8/5}{Q_\tau(\mu_3)}\right)^{9/2}\\
+ &<\frac8{21}\left(\frac{17}{32}\right)^2
+     \left(\frac32\right)^4\frac54
+ =\frac{39015}{57344}<\frac7{10}.
+\end{align*}
+We used $\sqrt{3/2}<5/4$. The final margin is
+$7/10-39015/57344=5629/286720>0$.
+Lemma~\ref{oddnew:reference-slope} implies
+\[
+ \rho_1(\tau)\ge\frac{2291}{2400}>\frac{23}{25}>\frac78,
+ \qquad
+ \frac{\rho_3(\tau)}{\rho_1(\tau)}<\frac45.
+\]
+
+It remains to place $F_1(\tau)$ above $1/2$. This requires only a
+lower bound on a positive centered integral. At $k=5$ and $\tau=1/5$,
+\begin{align*}
+ F_0(\tau)
+ &=\frac1{2B_5}\int_0^{3/2}\frac{t^4}{\sqrt{1+t}}\dd t\\
+ &>\frac{(3/2)^5}{10B_5\sqrt{5/2}}
+ >\frac{76545}{131072}>\frac47.
+\end{align*}
+The middle inequality uses $\sqrt{5/2}<8/5$; the last follows from
+$7\cdot76545-4\cdot131072=11527>0$.
+Equation~\eqref{oddnew:reference-comparison} now gives
+\[
+ F_1(\tau)\ge\rho_1(\tau)F_0(\tau)
+ >\frac{23}{25}\frac47=\frac{92}{175}>\frac12.
+\]
+Lemma~\ref{oddnew:safe-point} also gives $F_1(\tau)<1$.
+Both factors in the tangent correction are consequently positive,
+and
+\[
+ T_{3\mid1}
+ =F_3(\tau)+\frac{\rho_3(\tau)}{\rho_1(\tau)}(1-F_1(\tau))
+ <\frac35+\frac45\frac12=1.
+\]
+\end{proof}
+
+\subsection{All odd values of \texorpdfstring{$k$}{k}}
+
+\begin{theorem}[Odd balanced comparison]
+\label{oddnew:all-odd}
+Let $k\ge5$ be odd, let $3\le h\le k-2$ be odd, and let
+$r_{1,k}$ be the unique root of $F_1(r)=1$. Then
+\[
+ F_h(r_{1,k})<1.
+\]
+The case $k=3$ has only the balanced physical split up to exchanging
+the endpoints.
+\end{theorem}
+
+\begin{proof}
+For odd $k\ge15$, Proposition~\ref{gapnew:centered-tangent}
+gives a centered deficit greater than $u/7$, so
+Lemma~\ref{oddnew:seventh-transfer} proves the required physical
+tangent inequality.
+
+For $7\le k\le13$ and $h\le k/2$,
+Proposition~\ref{new:moderate-tangent-seven} gives
+\[
+ 1-T_{h\mid0}
+ >\frac{108683}{729600}u>\frac17u.
+\]
+Apply Lemma~\ref{oddnew:seventh-transfer} again.
+For $7\le k\le13$ and $h>k/2$, use
+Proposition~\ref{oddnew:small-large-imbalance}.
+Lemma~\ref{oddnew:five} covers the remaining pair $k=5,h=3$.
+
+In every case, $T_{h\mid1}<1$. The physical-root tangent
+inequality~\eqref{oddnew:tangent-at-root} therefore gives
+$F_h(r_{1,k})<1$.
+\end{proof}
+
+\section{Completion of balanced-endpoint optimality}
+\label{sec:balanced-completion}
+
+\begin{theorem}[The analytic balanced comparison]\label{thm:analytic-balancing}\label{thm:new-all-k}
+Let $k\ge2$ be an integer and put $b=k\bmod2$. For every integer $h$
+satisfying
+\[
+ 2\le h\le k-2,\qquad h\equiv k\pmod2,
+\]
+one has
+\[
+ F_h(r_{b,k})<1,
+ \qquad r_{b,k}<r_{h,k}.
+\]
+For $k\ge4$, the physical tangent satisfies $T_{h\mid b}<1$.
+All critical parameters exist uniquely by
+Lemma~\ref{lem:analytic-critical-root}.
+\end{theorem}
+\begin{proof}
+For even $k\ge4$, Theorem~\ref{new:all-even} proves both
+$T_{h\mid0}<1$ and $F_h(r_{0,k})<1$. For odd $k\ge5$, the case
+analysis in Theorem~\ref{oddnew:all-odd} proves $T_{h\mid1}<1$ and
+$F_h(r_{1,k})<1$. The index conditions admit no $h$ when $k=2$ or $k=3$.
+
+Since $F_h$ is strictly increasing and $F_h(r_{h,k})=1$, each strict
+function-value comparison implies $r_{b,k}<r_{h,k}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:full}]
+For an ordered physical split $1\le p\le q$ with $p+q=k$, write
+$h=q-p$. Its balanced value is $b=k\bmod2$. The integral criterion and
+Lemma~\ref{lem:analytic-critical-root} identify its critical arc as
+\[
+ L(p,q)=\arccos(-r_{h,k}).
+\]
+The map $r\mapsto\arccos(-r)$ strictly increases on $(-1,1)$.
+Theorem~\ref{thm:analytic-balancing} therefore proves that every
+strictly unbalanced ordered split has larger critical arc than the
+balanced split. Endpoint exchange handles unordered splits. For
+$k=2,3$ there is only one split up to this exchange. Applying the
+published minimum characterization \eqref{eq:geometric-min} proves
+both the formula for $\varphi_k$ and uniqueness of the minimizing
+split up to endpoint exchange.
+\end{proof}
+
+
+\section{Strict monotonicity from endpoint transport}
+\label{sec:strict-monotonicity}
+
+This section proves a separate all-dimension result. It uses the
+integral obstruction and the geometric reduction, but none of the
+balanced-comparison estimates or Gamma-function
+bounds. The decisive root estimate follows from a direct comparison
+of the inner and outer kernels.
+
+\begin{theorem}[Increasing the larger endpoint]
+\label{thm:strict-monotonicity}
+For every pair of integers $1\le p\le q$,
+\[
+ L(p,q+1)<L(p,q).
+\]
+Consequently,
+\[
+ \varphi_{k+1}<\varphi_k\qquad\text{for every integer }k\ge2.
+\]
+\end{theorem}
+
+The threshold question was raised after \cite[Theorem 1.2]{BLN}.
+The finite and eventual claims in \cite[Theorems 8 and 10]{Ivanisvili}
+do not cover every dimension. The endpoint assertion proved here
+increases the larger endpoint; the unrestricted assertion for all
+positive $p,q$, without $p\le q$, is \cite[Conjecture 11]{Ivanisvili}
+and is not claimed here.
+
+\subsection{A pointwise kernel comparison}
+
+\begin{lemma}[The critical bracket]\label{lem:critical-bracket}
+Fix integers $1\le p\le q$ and set $k=p+q$ and $h=q-p$.
+Let $r\in(-1,1)$ satisfy $F_{k,h}(r)=1$. Then
+\begin{equation}\label{eq:critical-bracket}
+ 0<\mu_{k,h}(r)<(2k+1)r.
+\end{equation}
+In particular, $r>0$.
+\end{lemma}
+\begin{proof}
+Set $a=2p-1$, $K=k+1/2$, and $\mu=\mu_{k,h}(r)>0$.
+First, $\mu\le1$ follows directly by pairing $x$ with $1/x$:
+\begin{align*}
+ J_a(r)-J_{a+1}(r)
+ &=\int_0^1(1-x)
+   \{x^{2p-1}-x^{2q-1}\}Q_r(x)^{-K}\dd x\ge0.
+\end{align*}
+This uses $p\le q$ and the positivity of $J_a$.
+
+Suppose for a contradiction that $2Kr\le\mu$. We prove
+\begin{equation}\label{eq:critical-pointwise}
+ (\mu-x)Q_r(x)^{-K}
+ \le(\mu+x)Q_{-r}(x)^{-K}\qquad(0<x<\mu).
+\end{equation}
+For $r\le0$, one has $Q_{-r}(x)\le Q_r(x)$, and the conclusion
+is immediate. For $r\ge0$, the assumed inequality and $K\ge1/2$
+give $r\le\mu\le1$. For $0\le x<\mu$, define
+\[
+ \ell(x)=\log\frac{\mu+x}{\mu-x}
+          -K\log\frac{Q_{-r}(x)}{Q_r(x)}.
+\]
+All logarithms have positive arguments. Direct differentiation gives
+\[
+ \ell'(x)=\frac{2\mu}{\mu^2-x^2}
+          -\frac{4Kr(1-x^2)}{Q_r(x)Q_{-r}(x)}.
+\]
+The elementary identity
+\begin{align*}
+ Q_r(x)Q_{-r}(x)-(\mu^2-x^2)(1-x^2)
+ &=1-\mu^2+(3+\mu^2-4r^2)x^2\ge0
+\end{align*}
+holds because $r\le\mu\le1$. As $x<\mu\le1$, all denominators
+and the factor $1-x^2$ have the required signs. Therefore
+\[
+ \frac{4Kr(1-x^2)}{Q_r(x)Q_{-r}(x)}
+ \le\frac{4Kr}{\mu^2-x^2}
+ \le\frac{2\mu}{\mu^2-x^2}.
+\]
+Hence $\ell'\ge0$ and $\ell(0)=0$, proving
+\eqref{eq:critical-pointwise} by exponentiation.
+
+Multiplication by $x^a$ and integration on $(0,\mu)$ now give
+\[
+ M_h(r)\le\int_0^\mu
+       (\mu+x)x^aQ_{-r}(x)^{-K}\dd x<N_h(r).
+\]
+The last inequality is strict because the outer integral has the
+strictly positive tail over $(\mu,\infty)$. This contradicts
+$F_h(r)=1$. Thus $\mu<2Kr=(2k+1)r$.
+\end{proof}
+
+The proof includes the possible equality $2Kr=\mu$ in the
+contradiction. Strictness comes from the outer tail, so no strict
+pointwise comparison or limiting argument is required.
+
+\subsection{An exact differential transport identity}
+
+Fix the old critical length $L(p,q)$ and its projective parameter
+$r=r_{p,q}=-\cos\bigl(L(p,q)\bigr)$. Define
+\[
+ a=2p-1,\quad K=k+\tfrac12,\quad C=2k+1,\quad
+ Q(x)=Q_r(x),\quad w(x)=x^aQ(x)^{-K},\quad
+ \mu=\mu_{k,q-p}(r).
+\]
+Lemma~\ref{lem:critical-bracket} gives $0<\mu<Cr$ and $r>0$.
+On the whole real line, $w$ is a smooth signed weight: it is
+negative on the negative half-line and positive on the positive
+half-line, since $a$ is odd. It decays as
+$O(|x|^{-2q-2})$ at either infinity. Define
+\[
+ H(t)=\int_{-\infty}^t(t-x)w(x)\dd x.
+\]
+Reflection $x=-y$ in the negative half-line gives
+\begin{equation}\label{eq:old-signed-obstruction}
+ H(\mu)=M_h(r)-N_h(r)=0.
+\end{equation}
+
+Increasing $q$ to $q+1$ leaves $a$ fixed and replaces $K$ by
+$K+1$, so the new signed weight is $w/Q$. Set
+\begin{align*}
+ D&=(2q+1)(1-r^2)+2pr^2+2qr\mu,\\
+ \nu&=\frac{2pr+2q\mu}{D},\qquad
+ \alpha=\frac{2q(2q+1)}{CD},\\
+ P(x)&=\frac{x\{Cr+2q\mu-(2q+1)x\}}{CD}.
+\end{align*}
+Each denominator is positive, and $\nu>0$. The exact identity is
+\begin{equation}\label{eq:endpoint-transport}
+ (\nu-x)\frac{w(x)}{Q(x)}
+ =\alpha(\mu-x)w(x)+\frac{\dd}{\dd x}\{P(x)w(x)\}.
+\end{equation}
+For an explicit algebraic check, put $A=Cr+2q\mu$ and $B=2q+1$.
+For $x\ne0$ use
+\[
+ \frac{w'(x)}{w(x)}=\frac{2p-1}{x}-C\frac{x-r}{Q(x)}.
+\]
+After multiplication by $CDQ(x)/w(x)$,
+\eqref{eq:endpoint-transport} becomes the polynomial identity
+\begin{align*}
+ C(2pr+2q\mu-xD)
+ &=2q(2q+1)(\mu-x)Q(x)+Q(x)(A-2Bx)\\
+ &\quad+\{(2p-1)Q(x)-Cx(x-r)\}(A-Bx).
+\end{align*}
+Substitution of $A,B,C,D$ and expansion proves the identity.
+At $x=0$, $w(0)=P(0)=0$ and the product rule gives the same
+identity directly. Thus no logarithmic-derivative argument at a
+zero of $w$ is being used.
+
+The boundary product $Pw$ is $O(|x|^{-2q})$ at both infinities
+and $O(|x|^{a+1})$ at zero. The products in
+\eqref{eq:endpoint-transport} are integrable on the half-lines
+on which we use them. Integration over $(0,\infty)$, together
+with the defining equation $\int_0^\infty(\mu-x)w(x)\dd x=0$,
+gives
+\[
+ \int_0^\infty(\nu-x)\frac{w(x)}{Q(x)}\dd x=0.
+\]
+Consequently $\nu$ is exactly the new moment ratio:
+\begin{equation}\label{eq:transported-mean}
+ \nu=\mu_{k+1,h+1}(r).
+\end{equation}
+
+\subsection{Positivity at the incremented mean}
+
+Define
+\[
+ H_1(t)=\int_{-\infty}^t(t-x)\frac{w(x)}{Q(x)}\dd x.
+\]
+On $(0,\infty)$ this function is twice differentiable, with
+\[
+ H_1'(t)=\int_{-\infty}^t\frac{w(x)}{Q(x)}\dd x,
+ \qquad H_1''(t)=\frac{w(t)}{Q(t)}>0.
+\]
+It is therefore convex on the interval joining the two positive
+numbers $\mu,\nu$, irrespective of their order. Integrating
+\eqref{eq:endpoint-transport} over $(-\infty,\mu)$ and using
+\eqref{eq:old-signed-obstruction} gives
+\begin{equation}\label{eq:endpoint-critical-tangent}
+ \begin{aligned}
+ H_1(\mu)+(\nu-\mu)H_1'(\mu)
+ &=P(\mu)w(\mu)\\
+ &=\frac{\mu^{a+1}Q(\mu)^{-K}}{CD}(Cr-\mu)>0.
+ \end{aligned}
+\end{equation}
+The strict sign is precisely Lemma~\ref{lem:critical-bracket}.
+The supporting-tangent inequality now yields $H_1(\nu)>0$.
+Equivalently, one may verify the supporting-tangent inequality
+without differentiating an improper integral: its remainder is
+\[
+ \int_\mu^\nu(\nu-x)\frac{w(x)}{Q(x)}\dd x\ge0,
+\]
+which is nonnegative in either orientation because $w/Q$ is
+positive between the two positive endpoints.
+
+Reflecting the negative half-line and substituting the mean from
+Equation~\eqref{eq:transported-mean} gives the new signed obstruction:
+\[
+ H_1(\nu)=M_{k+1,h+1}(r)-N_{k+1,h+1}(r)>0.
+\]
+Since the denominator is positive, this proves the exact analytic
+endpoint implication
+\begin{equation}\label{eq:endpoint-increment-target}
+ F_{p+q,q-p}(r)=1
+ \quad\Longrightarrow\quad
+ F_{p+q+1,q-p+1}(r)>1\qquad(1\le p\le q).
+\end{equation}
+The incremented obstruction is strictly increasing by
+\eqref{eq:F-derivative-uniform}, and has a unique critical root
+by Lemma~\ref{lem:analytic-critical-root}. Its root is therefore
+strictly smaller than the old root. Equation~\eqref{eq:geometric-analytic-sign}
+and the strict increase of the map $L\mapsto-\cos L$ therefore give
+\[
+ L(p,q+1)<L(p,q).
+\]
+
+\begin{proof}[Completion of Theorem~\ref{thm:strict-monotonicity}]
+Choose a split $(p_*,q_*)$ attaining the finite minimum in
+\eqref{eq:geometric-min}, and use symmetry to arrange
+$p_*\le q_*$. The endpoint inequality gives
+\[
+ \varphi_{k+1}\le L(p_*,q_*+1)
+ <L(p_*,q_*)=\varphi_k.
+\]
+This argument requires no identification of the minimizing split,
+and in particular does not use Theorem~\ref{thm:full}.
+\end{proof}
+
+
+\section{Scope and further questions}
+\label{sec:scope}
+
+The results concern local neighborliness of the symmetric moment curve
+within convex and discrete geometry. Balanced endpoint optimality and
+strict threshold monotonicity hold for every $k\ge2$. The written
+analytic argument invokes the published global characterization in
+Proposition~\ref{prop:geometric-reduction}, together with the proved
+integral criterion. Its endpoint-transport proof of strict threshold
+decrease is independent of balanced optimality.
+
+The principal remaining endpoint question is the unrestricted
+assertion
+\[
+ L(p,q+1)<L(p,q)\qquad(p,q\ge1).
+\]
+Theorem~\ref{thm:strict-monotonicity} proves it when $p\le q$.
+When $p>q$, increasing $q$ increases the smaller endpoint; the full
+range of that operation is not established here. The unrestricted
+statement in \cite[Conjecture 11]{Ivanisvili} therefore remains a
+possible strengthening of the endpoint result proved in this paper.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{BLN}
+A. Barvinok, S. J. Lee, and I. Novik,
+\emph{Neighborliness of the symmetric moment curve},
+Mathematika \textbf{59} (2013), 223--249.
+\href{https://doi.org/10.1112/S0025579312000010}{doi:10.1112/S0025579312000010}.
+Preprint: \url{https://arxiv.org/abs/1104.5168}.
+
+\bibitem{Vinzant}
+C. Vinzant,
+\emph{Edges of the Barvinok--Novik orbitope},
+Discrete \& Computational Geometry \textbf{46} (2011), 479--487.
+\href{https://doi.org/10.1007/s00454-011-9351-y}{doi:10.1007/s00454-011-9351-y}.
+\url{https://arxiv.org/abs/1003.4528}.
+
+\bibitem{Ivanisvili}
+P. Ivanisvili (curated research draft),
+\emph{The local neighborliness threshold of the symmetric moment curve:
+an integral criterion, sharp asymptotics, and the Barvinok--Lee--Novik
+conjecture for $k\le440$ and for all sufficiently large $k$},
+October 27, 2026, raw and unrefereed.
+\url{https://paatai.github.io/ai-proofs/barvinok-lee-novik/barvinok-lee-novik.pdf}.
+Status page: \url{https://paatai.github.io/ai-proofs/},
+checked November 28, 2026.
+
+\bibitem{BK}
+M. Biernacki and J. Krzy\'z,
+\emph{On the monotonity of certain functionals in the theory of analytic functions},
+Annales Universitatis Mariae Curie-Sk\l odowska, Sectio A
+\textbf{9} (1955), 135--147.
+\url{https://bc.umcs.pl/Content/30632/PDF/czas4050_9_1955_8.pdf}.
+
+\bibitem{DLMF}
+NIST Digital Library of Mathematical Functions,
+Section 18.5, Eq.~18.5.7 (Jacobi polynomials),
+accessed November 28, 2026.
+\url{https://dlmf.nist.gov/18.5.E7}.
+
+\bibitem{YQCZ}
+Z.-H. Yang, W.-M. Qian, Y.-M. Chu, and W. Zhang,
+\emph{On rational bounds for the gamma function},
+Journal of Inequalities and Applications \textbf{2017}, Article 210.
+\href{https://doi.org/10.1186/s13660-017-1484-y}{doi:10.1186/s13660-017-1484-y}.
+
+\bibitem{Sethuraman}
+J. Sethuraman,
+\emph{A constructive definition of Dirichlet priors},
+Statistica Sinica \textbf{4} (1994), 639--650.
+\url{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A4n216.pdf}.
+
+\bibitem{Lean4}
+L. de Moura and S. Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction---CADE 28, Lecture Notes in Computer Science
+\textbf{12699}, Springer, 2021, 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+Proceedings of the 9th ACM SIGPLAN International Conference on
+Certified Programs and Proofs (CPP 2020), ACM, 2020, 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+The accompanying development uses mathlib v4.19.0 at the commit pinned
+in its dependency manifest.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,30 @@
+name: Verify certificate-free BLN
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: .
+          use-mathlib-cache: 'true'
+          use-github-cache: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+      - name: Clean local build and exact theorem audit
+        working-directory: .
+        env:
+          LEAN_NUM_THREADS: '1'
+        run: python3 verify_uniform.py --cold
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bln-verification-logs
+          path: verification_run/
+          if-no-files-found: warn
